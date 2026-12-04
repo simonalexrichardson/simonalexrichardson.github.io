@@ -13,6 +13,7 @@ const sites = [
   { name: 'altitude',     url: 'https://altitudedronesurveying.vercel.app' },
   { name: 'nonstarters',  url: 'https://www.thenonstarters.com' },
   { name: 'shabbyroads',  url: 'https://www.shabbyroadband.co.uk' },
+  { name: 'hannahshomemade', url: 'https://hannahshomemade.co.uk' },
   { name: 'voltline',     url: 'https://voltline-electrical.vercel.app' },
   { name: 'hartley',      url: 'https://wildmoor-gardens.vercel.app' },
   { name: 'northbridge',  url: 'https://northbridge-plumbing.vercel.app' },
