@@ -42,12 +42,12 @@ export const projects: Project[] = [
     imageAlt: 'Screenshot of the Shabby Road website',
   },
   {
-    name: "Hannah's Home Made",
+    name: "Hannah's Homemade",
     url: 'https://hannahshomemade.co.uk',
     description: 'Handmade, personalised gifts, ordered from her phone.',
     tag: 'Online shop',
     image: 'hannahshomemade.jpg',
-    imageAlt: "Screenshot of the Hannah's Home Made online shop",
+    imageAlt: "Screenshot of the Hannah's Homemade online shop",
   },
   {
     name: 'Bandhamster',
