@@ -6,6 +6,7 @@ import { flush, queue } from './email';
 import { toString, type Html } from './html';
 import { field, isEmail, monthStart } from './util';
 import * as v from './views';
+import { UNLIMITED } from './views';
 
 // Columns for request lists: message count, and whether Simon wrote the latest message.
 const LIST_COLS = `r.*, (SELECT COUNT(*) FROM messages m WHERE m.request_id = r.id) AS messages,
@@ -275,7 +276,7 @@ async function addClient(c: Ctx, user: User): Promise<Response> {
   const business = field(form, 'business', 120);
   const name = field(form, 'name', 80);
   const email = field(form, 'email', 320).toLowerCase();
-  const care = Math.max(0, Math.min(600, Math.round(Number(field(form, 'care_minutes', 4)) || 0)));
+  const care = careFrom(form);
   if (!business || !name || !isEmail(email)) return page(v.adminClientsPage(user, await clientRows(c.env), undefined, 'Business, name and a valid email are needed.'), 400);
   if (await findUserByEmail(c.env, email)) return page(v.adminClientsPage(user, await clientRows(c.env), undefined, 'Someone already uses that email.'), 400);
 
@@ -299,7 +300,7 @@ async function adminClient(c: Ctx, user: User, id: number, error?: string): Prom
 
 async function updateClient(c: Ctx, id: number): Promise<Response> {
   const form = await c.req.formData();
-  const care = Math.max(0, Math.min(600, Math.round(Number(field(form, 'care_minutes', 4)) || 0)));
+  const care = careFrom(form);
   await c.env.DB.prepare('UPDATE clients SET care_minutes = ?2, website = ?3 WHERE id = ?1').bind(id, care, cleanUrl(field(form, 'website', 200))).run();
   return redirect(`/admin/clients/${id}?flash=saved`);
 }
@@ -393,6 +394,12 @@ async function invite(c: Ctx, name: string, email: string, business: string): Pr
 async function send(c: Ctx, mails: Parameters<typeof queue>[1]): Promise<void> {
   const ids = await queue(c.env, mails.filter((m) => m.to));
   if (ids.length) c.exec.waitUntil(flush(c.env, ids));
+}
+
+/** Care minutes a month from a form. Ticking "Unlimited" stores -1. */
+function careFrom(form: FormData): number {
+  if (form.get('unlimited')) return UNLIMITED;
+  return Math.max(0, Math.min(600, Math.round(Number(field(form, 'care_minutes', 4)) || 0)));
 }
 
 function cleanUrl(s: string): string | null {

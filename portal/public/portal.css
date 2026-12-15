@@ -247,6 +247,8 @@ input[type=checkbox] { accent-color: var(--green); width: 20px; height: 20px; ma
 .ring__track { stroke: var(--green-soft); }
 .ring__fill { stroke: var(--green); animation: ring 1.2s var(--ease) 0.15s both; }
 .care--over .ring__fill { stroke: var(--gold); }
+.care--unlimited .ring__fill { stroke: var(--gold); }
+.care--unlimited .ring__num b { font-size: 2.2rem; color: var(--green); }
 @keyframes ring { from { stroke-dasharray: 0 100; } }
 .ring__num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1; }
 .ring__num b { font: 700 1.6rem/1 var(--display); letter-spacing: -0.02em; }

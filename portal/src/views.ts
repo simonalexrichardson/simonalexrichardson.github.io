@@ -33,6 +33,10 @@ const URGENCY: Record<Urgency, { label: string; sub: string; icon: IconName }> =
 };
 const ACCEPT = 'image/*,.pdf,.doc,.docx,.txt';
 
+/** care_minutes value meaning no monthly limit. */
+export const UNLIMITED = -1;
+const isUnlimited = (allowance: number) => allowance < 0;
+
 const ref = (n: number) => String(n).padStart(3, '0');
 const firstName = (name: string) => name.split(' ')[0];
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
@@ -153,6 +157,18 @@ ${head('Client portal', 'That link has expired', 'Sign-in links work once, for 2
 // ── Pieces shared by several pages ──────────────────────────────────
 
 export function careCard(used: number, allowance: number): Html {
+  if (isUnlimited(allowance)) return html`
+<section class="care care--unlimited" aria-label="Care time this month">
+  <div class="ring">
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="ring__track" cx="20" cy="20" r="17" pathLength="100"/><circle class="ring__fill" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100 0" transform="rotate(-90 20 20)"/></svg>
+    <span class="ring__num"><b>&infin;</b><small>no limit</small></span>
+  </div>
+  <div class="care__text">
+    <p class="eyebrow">Care time · ${monthName()}</p>
+    <p class="care__line"><b>Unlimited</b> care time</p>
+    <p class="care__note">Ask for whatever you need. ${plural(used, 'minute', 'minutes')} so far this month.</p>
+  </div>
+</section>`;
   const pct = Math.min(100, Math.round((used / Math.max(allowance, 1)) * 100));
   const over = used > allowance;
   const left = Math.max(0, allowance - used);
@@ -381,6 +397,7 @@ ${rows.length ? requestList(rows, 'admin', true) : empty(view === 'open' ? 'Noth
 });
 
 function meter(used: number, allowance: number): Html {
+  if (isUnlimited(allowance)) allowance = Math.max(used, 1);
   const pct = Math.min(100, Math.round((used / Math.max(allowance, 1)) * 100));
   return html`<svg class="meter${used > allowance ? ' meter--over' : ''}" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter__track" width="100" height="4"/><rect class="meter__fill" width="${pct}" height="4"/></svg>`;
 }
@@ -395,7 +412,7 @@ ${clients.length ? html`<ul class="list" role="list">${clients.map((c) => html`
     <span class="item__main">
       <span class="item__title">${c.business}</span>
       <span class="item__top">${c.people ?? 'No one yet'}</span>
-      <span class="item__care">${meter(c.used, c.care_minutes)}<span>${c.used} / ${c.care_minutes}m</span></span>
+      <span class="item__care">${meter(c.used, c.care_minutes)}<span>${c.used} / ${isUnlimited(c.care_minutes) ? html`&infin;` : `${c.care_minutes}m`}</span></span>
     </span>
     ${c.open ? html`<span class="tag tag--gold">${c.open} open</span>` : ''}
     ${icon('chevron-right', 'item__go')}
@@ -410,6 +427,7 @@ ${clients.length ? html`<ul class="list" role="list">${clients.map((c) => html`
     <div class="field"><label for="name">Their name</label><input id="name" name="name" required maxlength="80" autocomplete="off"></div>
     <div class="field"><label for="email">Their email</label><input id="email" name="email" type="email" required maxlength="320" autocomplete="off"></div>
     <div class="field"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="30" required inputmode="numeric"></div>
+    <label class="check"><input type="checkbox" name="unlimited"><span>Unlimited care time</span></label>
     <label class="check"><input type="checkbox" name="invite" checked><span>Email them an invite</span></label>
     <button class="btn btn--block" type="submit">Add client ${icon('arrow-right')}</button>
   </form>
@@ -446,7 +464,8 @@ ${careCard(c.used, c.care_minutes)}
   <details class="panel">
     <summary>${icon('settings-2')}<span>Settings</span>${icon('chevron-right', 'chev')}</summary>
     <form class="panel__body form" method="post" action="/admin/clients/${c.id}">
-      <div class="field"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="${c.care_minutes}" required inputmode="numeric"></div>
+      <div class="field"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="${isUnlimited(c.care_minutes) ? 30 : c.care_minutes}" required inputmode="numeric"></div>
+      <label class="check"><input type="checkbox" name="unlimited"${isUnlimited(c.care_minutes) ? html` checked` : ''}><span>Unlimited care time</span></label>
       <div class="field"><label for="website">Website</label><input id="website" name="website" maxlength="200" value="${c.website ?? ''}" inputmode="url"></div>
       <button class="btn btn--ghost btn--block" type="submit">Save</button>
     </form>
