@@ -13,13 +13,15 @@ const links = [
 <nav class="nav" aria-label="Main" data-nav>
   <div class="container nav__inner">
     <a href="/" class="nav__brand" data-home aria-label="Simon Richardson, home">
-      Simon Richardson<span class="nav__brand-sub">Web design, Hitchin</span>
+      <img src="/favicon.svg" width="30" height="30" alt="" class="nav__mark" />
+      <span class="nav__brand-text">Simon Richardson<span class="nav__brand-sub">Web design, Hitchin</span></span>
     </a>
     <div class="nav__links">
       {links.map((l) => <a href={l.href} class="nav__link">{l.label}</a>)}
     </div>
     <div class="nav__right">
       {site.phone && <Contact kind="phone" text="{v}" class="nav__phone mono" />}
+      <a href={site.portalUrl} class="nav__login">Client login</a>
       <a href="/#review" class="nav__cta">Free website review</a>
       <button type="button" class="nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
         <span></span><span></span>
@@ -30,6 +32,7 @@ const links = [
     {links.map((l, i) => <a href={l.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{l.label}</a>)}
     <a href="/#review" class="nav__menu-cta">Get a free website review</a>
     {site.phone && <Contact kind="phone" text="Call {v}" class="nav__menu-phone" />}
+    <a href={site.portalUrl} class="nav__menu-login">Client login</a>
   </div>
 </nav>
 
@@ -79,14 +82,14 @@ const links = [
     top: 0;
     z-index: 100;
     height: var(--nav-h);
-    background: color-mix(in srgb, var(--paper) 90%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--transition);
+    background: var(--accent);
+    color: #fff;
+    border-bottom: 3px solid var(--gold);
+    transition: box-shadow var(--transition);
+    view-transition-name: nav;
   }
 
-  .nav--scrolled { border-bottom-color: var(--line); }
+  .nav--scrolled { box-shadow: 0 8px 24px -14px rgba(12, 12, 11, 0.55); }
 
   .nav__inner {
     height: 100%;
@@ -98,23 +101,33 @@ const links = [
 
   .nav__brand {
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.7rem;
     min-height: 44px;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    color: #fff;
     white-space: nowrap;
+  }
+
+  .nav__mark { width: 30px; height: 30px; outline: 1px solid rgba(255, 255, 255, 0.25); transition: transform 0.3s var(--ease-out); }
+  .nav__brand:hover .nav__mark { transform: rotate(-6deg); }
+
+  .nav__brand-text {
+    display: grid;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   .nav__brand-sub {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 400;
-    letter-spacing: 0;
+    font-size: 0.625rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--gold);
   }
 
   .nav__links { display: flex; gap: 2rem; }
@@ -125,11 +138,40 @@ const links = [
     min-height: 44px;
     font-size: 0.95rem;
     font-weight: 500;
-    color: var(--muted);
+    position: relative;
+    color: rgba(255, 255, 255, 0.78);
     transition: color var(--transition);
   }
 
-  .nav__link:hover { color: var(--ink); }
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .nav__link:hover { color: #fff; }
+  .nav__link:hover::after { transform: scaleX(1); }
+
+  .nav__login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding-inline: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+    transition: color var(--transition);
+  }
+
+  .nav__login:hover { color: #fff; }
 
   .nav__right { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; }
 
@@ -138,7 +180,7 @@ const links = [
     align-items: center;
     min-height: 44px;
     padding-inline: 0.75rem;
-    color: var(--ink);
+    color: #fff;
     white-space: nowrap;
   }
 
@@ -152,22 +194,23 @@ const links = [
     min-height: 42px;
     padding: 0 1.1em;
     border-radius: 2px;
-    background: var(--accent);
-    color: #fff;
+    background: var(--gold);
+    color: var(--accent);
     font-size: 0.92rem;
     font-weight: 600;
     white-space: nowrap;
-    transition: background-color var(--transition);
+    transition: background-color var(--transition), transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
   }
 
-  .nav__cta:hover { background: var(--accent-hover); }
+  .nav__cta:hover { background: #e0c27f; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 rgba(12, 12, 11, 0.45); }
+  .nav__cta:active { transform: translate(1px, 1px); box-shadow: none; }
 
   .nav__toggle,
   .nav__menu { display: none; }
 
   @media (max-width: 1020px) {
     .nav__inner { grid-template-columns: 1fr auto; }
-    .nav__links { display: none; }
+    .nav__links, .nav__login { display: none; }
 
     .nav__toggle {
       display: grid;
@@ -184,7 +227,7 @@ const links = [
       display: block;
       width: 22px;
       height: 1.5px;
-      background: var(--ink);
+      background: #fff;
       transition: transform var(--transition);
     }
 
@@ -201,6 +244,7 @@ const links = [
       align-content: start;
       padding: 1rem var(--container-px) 2rem;
       background: var(--paper);
+      color: var(--ink);
       border-top: 1px solid var(--line);
     }
 
@@ -223,10 +267,23 @@ const links = [
       margin-top: 1.5rem;
       padding-block: 1.1rem;
       border: 0;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 4px 4px 0 var(--gold);
       font-family: var(--font-sans);
       font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    .nav__menu .nav__menu-login {
+      justify-content: center;
+      margin-top: 0.5rem;
+      padding-block: 1rem;
+      border: 0;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
       letter-spacing: 0;
     }
 
@@ -247,7 +304,7 @@ const links = [
     align-items: center;
     min-height: 44px;
     padding-inline: 0.75rem;
-    color: var(--ink);
+    color: #fff;
     white-space: nowrap;
   }
 

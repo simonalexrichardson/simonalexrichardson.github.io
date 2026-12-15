@@ -1,0 +1,139 @@
+---
+// The client portal, as clients see it from the main site. Same drawing and colours as the
+// portal's sign-in page, so stepping from one to the other feels like the same place.
+import Icon from '../Icon.astro';
+import { site } from '../../config/site';
+
+const perks = [
+  { icon: 'MessageCircle', title: 'Ask in your own words', body: 'Type it like a text message. No forms full of jargon.' },
+  { icon: 'ImagePlus', title: 'Send photos from your phone', body: 'Snap it, attach it, send it. It all stays with the request.' },
+  { icon: 'CircleCheck', title: 'See where it is up to', body: 'Received, in progress, done. You get an email each time it moves.' },
+  { icon: 'Timer', title: 'Know your care time', body: 'See how many of your monthly minutes are left, any time.' },
+] as const;
+---
+
+<section class="cp" id="portal">
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>06</b> &nbsp;Client portal</p>
+      <h2 class="h-section">Your own login to ask for changes. <span class="dim">No chasing texts or lost emails.</span></h2>
+    </div>
+
+    <div class="cp__body">
+      <div class="cp__art" data-reveal aria-hidden="true">
+        <svg viewBox="0 0 320 260" focusable="false">
+          <rect x="106" y="26" width="128" height="224" fill="#d4b062" />
+          <rect x="94" y="14" width="128" height="224" fill="#fff" stroke="#0c0c0b" stroke-width="2.5" />
+          <rect x="94" y="14" width="128" height="30" fill="#1b4332" stroke="#0c0c0b" stroke-width="2.5" />
+          <rect x="104" y="26" width="34" height="6" fill="#d4b062" />
+          <rect x="104" y="56" width="86" height="34" fill="#f6f6f4" stroke="#0c0c0b" stroke-width="1.5" />
+          <rect x="112" y="65" width="58" height="5" fill="#0c0c0b" />
+          <rect x="112" y="76" width="40" height="5" fill="#9a9993" />
+          <rect x="104" y="98" width="64" height="46" fill="#e9f1ec" stroke="#0c0c0b" stroke-width="1.5" />
+          <path d="M106 142 126 118 140 132 150 122 166 142Z" fill="#1b4332" />
+          <rect x="148" y="104" width="9" height="9" fill="#d4b062" />
+          <rect x="124" y="156" width="88" height="42" fill="#1b4332" />
+          <rect x="134" y="166" width="60" height="5" fill="#fff" />
+          <rect x="134" y="178" width="38" height="5" fill="#d4b062" />
+          <g class="cp__float"><rect x="194" y="186" width="24" height="24" fill="#d4b062" stroke="#0c0c0b" stroke-width="1.5" />
+            <path d="m200 198 4 4 8-8" fill="none" stroke="#0c0c0b" stroke-width="2.5" stroke-linecap="square" /></g>
+          <g class="cp__float cp__float--late"><rect x="34" y="72" width="44" height="44" fill="#fff" stroke="#0c0c0b" stroke-width="2" />
+            <path d="M59 80 47 97h10l-3 12 13-18H57Z" fill="#d4b062" stroke="#0c0c0b" stroke-width="1.5" stroke-linejoin="round" /></g>
+          <g class="cp__float"><rect x="240" y="104" width="50" height="50" fill="#e9f1ec" stroke="#1b4332" stroke-width="2" />
+            <rect x="252" y="117" width="26" height="20" fill="none" stroke="#1b4332" stroke-width="2" />
+            <path d="m252 117 13 11 13-11" fill="none" stroke="#1b4332" stroke-width="2" /></g>
+        </svg>
+      </div>
+
+      <div class="cp__side">
+        <ul class="cp__perks" role="list">
+          {perks.map((p, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="cp__icon"><Icon name={p.icon} size={22} /></span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="cp__foot" data-reveal>
+          <p>Included with care. You get your login the day your site goes live.</p>
+          <a class="btn btn--ghost" href={site.portalUrl}>Already a client? Sign in <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cp { padding-block: var(--section-gap); }
+
+  .cp__body { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 960px) { .cp__body { grid-template-columns: 5fr 6fr; } }
+
+  /* Green panel with a faint grid, like the portal's sign-in page. */
+  .cp__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background-color: var(--accent);
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 8px 8px 0 var(--gold);
+  }
+  .cp__art svg { width: 100%; max-width: 380px; height: auto; display: block; }
+
+  .cp__float { animation: cp-float 5s ease-in-out infinite; transform-box: fill-box; }
+  .cp__float--late { animation-delay: -2.5s; }
+  @keyframes cp-float { 50% { transform: translateY(-6px); } }
+
+  .cp__side { display: grid; gap: 1.75rem; }
+
+  /* Four tiles in a 2 x 2. Icon, title and text share rows, so everything lines up. */
+  .cp__perks { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+  .cp__perks li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0.5rem;
+    justify-items: center;
+    align-content: start;
+    padding: 1.25rem 0.75rem;
+    text-align: center;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s;
+  }
+  @media (hover: hover) {
+    .cp__perks li:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--accent); border-color: var(--ink); }
+    .cp__perks li:hover .cp__icon { background: var(--accent); color: var(--gold); }
+  }
+
+  .cp__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0.4rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    transition: background-color var(--transition), color var(--transition);
+  }
+
+  .cp__perks h3 { font-family: var(--font-display); font-size: clamp(1rem, 2.6vw, 1.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+  .cp__perks p { color: var(--muted); font-size: 0.875rem; line-height: 1.5; text-wrap: balance; }
+  @media (min-width: 560px) {
+    .cp__perks { gap: 0.75rem; }
+    .cp__perks li { padding: 1.5rem 1.25rem; }
+    .cp__perks p { font-size: 0.95rem; }
+  }
+
+  .cp__foot { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  .cp__foot p { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { .cp__float { animation: none; } }
+</style>

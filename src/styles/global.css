@@ -162,6 +162,9 @@ section { padding-block: var(--section-gap); }
 .sec-head .h-section { max-width: 24ch; margin-inline: auto; text-wrap: balance; }
 
 .sec-head__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
@@ -169,6 +172,7 @@ section { padding-block: var(--section-gap); }
   color: var(--muted);
 }
 
+.sec-head__label::before { content: ''; width: 7px; height: 7px; background: var(--gold); flex: none; }
 .sec-head__label b { color: var(--accent); font-weight: 600; }
 .band-ink .sec-head__label b { color: var(--on-ink); }
 
@@ -245,8 +249,14 @@ section { padding-block: var(--section-gap); }
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition),
+    transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
+
+/* Same feel as the client portal: a hard gold shadow on hover, a press on click. */
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--gold); }
+.btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.btn:disabled:hover { transform: none; box-shadow: none; }
 
 .btn svg { width: 1.15em; height: 1.15em; flex-shrink: 0; }
 .btn .btn__arrow { transition: transform var(--transition); }
@@ -388,7 +398,15 @@ section { padding-block: var(--section-gap); }
 
   html { scroll-behavior: auto; }
   .js [data-reveal] { opacity: 1; transform: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Pages fade into each other, like the client portal. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.16s ease both vt-out; }
+::view-transition-new(root) { animation: 0.3s var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
 
 .band-green .btn--primary { background: #fff; border-color: #fff; color: var(--accent); }
 .band-green .btn--primary:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }

@@ -63,7 +63,8 @@ const services = [
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
     text-align: center;
-    transition: background-color var(--transition);
+    position: relative;
+    transition: background-color var(--transition), transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
     /* Icon, title and text share rows with the other tiles in the same row,
        so the text always starts on the same line even if a title wraps. */
     display: grid;
@@ -73,6 +74,9 @@ const services = [
   }
 
   .grid li:hover { background: var(--accent-soft); }
+  @media (hover: hover) {
+    .grid li:hover { z-index: 1; transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--accent); }
+  }
 
   .grid__icon {
     display: grid;
