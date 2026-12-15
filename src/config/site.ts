@@ -18,6 +18,8 @@ const founding = { places: 5, left: 5, monthlyOff: 10, onceOff: 100 };
 export const site = {
   name: 'Simon Richardson',
   url: 'https://simonrichardson.dev',
+  /** Where clients sign in to ask for changes (the Worker in /portal). */
+  portalUrl: 'https://portal.simonrichardson.dev',
   /** Forwards to Gmail through Cloudflare Email Routing. */
   email: 'hello@simonrichardson.dev',
 
@@ -60,7 +62,7 @@ export const site = {
     care: {
       name: 'Care',
       monthly: careMonthly,
-      includes: ['Hosting', 'Security and backups', 'Up to 30 minutes of changes a month', 'Same-day replies'],
+      includes: ['Hosting', 'Security and backups', 'Up to 30 minutes of changes a month', 'Your own login to ask for changes'],
     },
   },
 };

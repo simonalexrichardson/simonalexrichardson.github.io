@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "simonrichardson-portal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // portal.simonrichardson.dev. The domain is already on Cloudflare (see the contact worker).
+  "routes": [{ "pattern": "portal.simonrichardson.dev", "custom_domain": true }],
+  "workers_dev": false,
+
+  // Fonts and CSS. Anything that isn't a file falls through to the Worker.
+  "assets": { "directory": "./public" },
+
+  // Clients, requests, messages, time logged, sign-ins. IDs are filled in on first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "portal", "migrations_dir": "./migrations" }],
+
+  // Screenshots and files clients attach to requests.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "portal-files" }],
+
+  // Cloudflare Email Service, same as Hannah's Homemade. No API key.
+  // Turn it on once: npx wrangler email sending enable simonrichardson.dev
+  "send_email": [{ "name": "EMAIL" }],
+
+  // Retries any email that failed to send, and sends replies written from the command line.
+  "triggers": { "crons": ["*/5 * * * *"] },
+
+  "observability": { "enabled": true },
+
+  // Non-secret config. There are no secrets: sign-in is by emailed link.
+  "vars": {
+    "PORTAL_URL": "https://portal.simonrichardson.dev",
+    "SITE_URL": "https://simonrichardson.dev",
+    "FROM_EMAIL": "portal@simonrichardson.dev",
+    "CARE_MINUTES": "30"
+  }
+  // ADMIN_EMAIL (the address you sign in with as admin) is a secret, so it isn't in the repo:
+  //   npx wrangler secret put ADMIN_EMAIL
+  // Locally it goes in .dev.vars.
+}

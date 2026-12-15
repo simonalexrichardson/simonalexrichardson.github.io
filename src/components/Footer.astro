@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
         <li><Contact kind="whatsapp" /></li>
         <li><Contact kind="email" text="{v}" /></li>
         {site.phone && <li><Contact kind="phone" text="{v}" /></li>}
+        <li><a href={site.portalUrl}>Client login</a></li>
       </ul>
       <ul role="list">
         <li class="mono site-footer__head">Site</li>
