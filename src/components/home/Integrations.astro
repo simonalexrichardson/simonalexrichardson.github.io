@@ -1,0 +1,117 @@
+---
+// Brand logos from Simple Icons (CC0). Shown to say "my sites work with these", nothing more.
+import {
+  siStripe, siPaypal, siSquare, siSumup, siApplepay, siGooglepay,
+  siKlarna, siGoogle, siApple, siFacebook, siGooglemaps, siGooglesearchconsole,
+  siGoogleanalytics, siGoogleads, siGmail, siGooglecalendar, siGooglesheets, siGoogledrive,
+  siCalendly, siGoogleforms, siMailchimp, siXero, siQuickbooks, siSage,
+  siShopify, siEtsy, siTrustpilot, siTripadvisor, siDeliveroo, siJusteat,
+  siUbereats, siWhatsapp, siInstagram, siTiktok, siYoutube, siSpotify,
+  siBandcamp, siZapier, siCloudflare, siClaude,
+} from 'simple-icons';
+
+const tools = [
+  { icon: siStripe, name: 'Stripe' },
+  { icon: siPaypal, name: 'PayPal' },
+  { icon: siSquare, name: 'Square' },
+  { icon: siSumup, name: 'SumUp' },
+  { icon: siApplepay, name: 'Apple Pay' },
+  { icon: siGooglepay, name: 'Google Pay' },
+  { icon: siKlarna, name: 'Klarna' },
+  { icon: siGoogle, name: 'Google sign-in' },
+  { icon: siApple, name: 'Apple sign-in' },
+  { icon: siFacebook, name: 'Facebook login' },
+  { icon: siGooglemaps, name: 'Google Maps' },
+  { icon: siGooglesearchconsole, name: 'Search Console' },
+  { icon: siGoogleanalytics, name: 'Google Analytics' },
+  { icon: siGoogleads, name: 'Google Ads' },
+  { icon: siGmail, name: 'Gmail' },
+  { icon: siGooglecalendar, name: 'Google Calendar' },
+  { icon: siGooglesheets, name: 'Google Sheets' },
+  { icon: siGoogledrive, name: 'Google Drive' },
+  { icon: siCalendly, name: 'Calendly' },
+  { icon: siGoogleforms, name: 'Google Forms' },
+  { icon: siMailchimp, name: 'Mailchimp' },
+  { icon: siXero, name: 'Xero' },
+  { icon: siQuickbooks, name: 'QuickBooks' },
+  { icon: siSage, name: 'Sage' },
+  { icon: siShopify, name: 'Shopify' },
+  { icon: siEtsy, name: 'Etsy' },
+  { icon: siTrustpilot, name: 'Trustpilot' },
+  { icon: siTripadvisor, name: 'Tripadvisor' },
+  { icon: siDeliveroo, name: 'Deliveroo' },
+  { icon: siJusteat, name: 'Just Eat' },
+  { icon: siUbereats, name: 'Uber Eats' },
+  { icon: siWhatsapp, name: 'WhatsApp' },
+  { icon: siInstagram, name: 'Instagram' },
+  { icon: siTiktok, name: 'TikTok' },
+  { icon: siYoutube, name: 'YouTube' },
+  { icon: siSpotify, name: 'Spotify' },
+  { icon: siBandcamp, name: 'Bandcamp' },
+  { icon: siZapier, name: 'Zapier' },
+  { icon: siCloudflare, name: 'Cloudflare' },
+  { icon: siClaude, name: 'Claude AI' },
+];
+---
+
+<div class="tools" data-reveal>
+  <p class="mono tools__label">Works with the tools you already use</p>
+  <p class="tools__intro">
+    Take card payments, let customers log in with Google or Apple, sync bookings to your calendar,
+    send invoices to your accounts, show your reviews. I connect your site to the tools you already
+    use, or set new ones up for you.
+  </p>
+  <ul class="tools__grid" role="list">
+    {tools.map((t) => (
+      <li>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d={t.icon.path} /></svg>
+        <span>{t.name}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="tools__more">Using something else? Ask. If it has a way in, I can usually connect it.</p>
+</div>
+
+<style>
+  .tools { margin-top: clamp(3rem, 6vw, 4.5rem); }
+
+  .tools__label { text-transform: uppercase; color: var(--accent-text); letter-spacing: 0.06em; }
+
+  .tools__intro { margin: 0.9rem auto 2rem; max-width: 58ch; font-size: 1.1rem; text-wrap: balance; }
+
+  /* Same outlined boxes as the services grid */
+  /* 40 logos: 10 rows of 4 on phones, 8 of 5 on tablets, 5 of 8 on desktop, never a half row */
+  .tools__grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  @media (min-width: 640px) { .tools__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .tools__grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
+  .tools__grid li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    grid-template-rows: 28px auto;
+    gap: 0.6rem;
+    padding: 1.25rem 0.5rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--muted);
+    transition: background-color var(--transition), color var(--transition);
+  }
+
+  .tools__grid svg { fill: var(--ink); transition: fill var(--transition); }
+
+  .tools__grid li:hover { background: var(--accent-soft); color: var(--accent-text); }
+  .tools__grid li:hover svg { fill: var(--accent); }
+
+  .tools__more { margin-top: 1.25rem; color: var(--muted); text-wrap: balance; }
+</style>
