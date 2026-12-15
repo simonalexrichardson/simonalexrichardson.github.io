@@ -63,7 +63,7 @@
   --section-gap: clamp(3rem, 6vw, 5rem);
   --container-max: 1320px;
   --container-px: clamp(1.25rem, 4vw, 3rem);
-  --nav-h: 64px;
+  --nav-h: 64px; /* includes the 3px gold line. Same as the client portal's bar. */
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition: 160ms ease;
@@ -85,6 +85,9 @@ html {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: rgba(12, 12, 11, 0.3) transparent;
+  /* The scrollbar's lane shows this, not the page: green beside the top bar, gold beside its
+     line, then the page colour. Fixed, so it stays beside the sticky bar. Same in the portal. */
+  background: linear-gradient(var(--accent) 0 calc(var(--nav-h) - 3px), var(--gold) 0 var(--nav-h), var(--paper) 0) fixed;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -121,6 +124,8 @@ button { font: inherit; }
 /* ============================================================
    Layout
    ============================================================ */
+
+@media (min-width: 820px) { :root { --nav-h: 72px; } }
 
 .container {
   max-width: var(--container-max);

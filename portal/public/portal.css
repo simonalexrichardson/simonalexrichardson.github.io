@@ -22,18 +22,27 @@
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
-  --px: clamp(1rem, 4vw, 2.5rem);
+  --px: clamp(1.25rem, 4vw, 3rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tabbar: 68px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-h: 64px; /* bar height including its gold line, same as simonrichardson.dev */
   interpolate-size: allow-keywords;
 }
 
 /* ── Base ──────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--green) transparent; }
-html::-webkit-scrollbar { width: 8px; }
-html::-webkit-scrollbar-thumb { background: var(--green); }
+/* Scrollbar and its lane match simonrichardson.dev exactly: a slim grey thumb, and the lane
+   green beside the top bar, gold beside its line, then the page colour. */
+html {
+  -webkit-text-size-adjust: 100%; scrollbar-gutter: stable;
+  scrollbar-width: thin; scrollbar-color: rgba(12, 12, 11, 0.3) transparent;
+  background: linear-gradient(var(--green) 0 calc(var(--nav-h) - 3px), var(--gold) 0 var(--nav-h), var(--surface) 0) fixed;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(12, 12, 11, 0.28); border: 3px solid transparent; border-radius: 999px; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(12, 12, 11, 0.5); }
 body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
   font: 400 1rem/1.6 var(--sans); color: var(--ink); background: var(--surface);
@@ -53,9 +62,10 @@ legend { padding: 0; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--gold); color: var(--ink); padding: 0.6rem 1rem; font-weight: 600; }
 .skip:focus { top: 1rem; }
 .dim { color: var(--faint); }
-.wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: var(--px); }
+/* Same width and padding as simonrichardson.dev's .container, so the two line up exactly. */
+.wrap { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: var(--px); }
 .wrap--narrow { max-width: 640px; }
-.wrap--auth { max-width: 1080px; }
+.wrap--auth { max-width: 1320px; }
 
 .eyebrow {
   margin: 0; display: inline-flex; align-items: center; gap: 0.5rem;
@@ -69,11 +79,12 @@ legend { padding: 0; }
 
 /* ── Header and tab bar ────────────────────────────── */
 .bar { background: var(--green); color: #fff; border-bottom: 3px solid var(--gold); view-transition-name: bar; }
-.bar__inner { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 1.5rem; }
+/* 61px + the 3px gold line = 64px, the same as the main site's bar on phones (72px on desktop). */
+.bar__inner { display: flex; align-items: center; justify-content: space-between; min-height: 61px; gap: 1.5rem; }
 .brand { display: flex; align-items: center; gap: 0.7rem; color: #fff; text-decoration: none; }
 .brand:hover { color: #fff; }
 .brand img { width: 30px; height: 30px; outline: 1px solid rgba(255, 255, 255, 0.25); }
-.brand span { display: grid; font: 700 1rem/1.1 var(--display); letter-spacing: -0.01em; }
+.brand span { display: grid; font: 700 1.05rem/1.1 var(--display); letter-spacing: -0.02em; }
 .brand small { font: 500 0.625rem/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
 
 /* Phones: the nav is a tab bar fixed to the bottom of the screen, where thumbs are. */
@@ -471,6 +482,9 @@ main > :nth-child(n+5) { animation-delay: 0.16s; }
 }
 
 @media (min-width: 820px) {
+  :root { --nav-h: 72px; }
+  /* Stays at the top while you scroll, like the main site's bar. */
+  .bar { position: sticky; top: 0; z-index: 20; }
   main { padding-block: 3rem 4.5rem; }
   .has-tabbar main { padding-bottom: 4.5rem; }
   .has-tabbar .foot { display: block; }
@@ -481,7 +495,7 @@ main > :nth-child(n+5) { animation-delay: 0.16s; }
     backdrop-filter: none; -webkit-backdrop-filter: none; display: flex; align-items: center; gap: 0.25rem;
   }
   .tabbar a, .tabbar button {
-    display: flex; gap: 0.5rem; min-height: 40px; padding: 0 0.9rem; font-size: 0.9375rem;
+    display: flex; gap: 0.5rem; min-height: 40px; padding: 0 0.9rem; font-size: 0.95rem;
     color: rgba(255, 255, 255, 0.8); transition: color 0.2s, background 0.2s;
   }
   .tabbar .i { width: 1.1rem; height: 1.1rem; }
@@ -492,13 +506,13 @@ main > :nth-child(n+5) { animation-delay: 0.16s; }
   .tabbar a.tabbar__new { background: var(--gold); color: var(--green); font-weight: 600; margin-inline: 0.5rem; }
   .tabbar a.tabbar__new:hover, .tabbar a.tabbar__new[aria-current] { background: #e0c27f; color: var(--green); }
   .tabbar button { color: rgba(255, 255, 255, 0.6); }
-  .bar__inner { min-height: 68px; }
+  .bar__inner { min-height: 69px; }
 
   .head { margin-bottom: 2.25rem; }
   .overview { grid-template-columns: 1fr 1fr; gap: 1rem; }
   .cta { padding: 1.5rem; }
   .section { margin-top: 3rem; }
-  .toast { bottom: auto; top: 86px; }
+  .toast { bottom: auto; top: calc(var(--nav-h) + 14px); }
   body:not(.has-tabbar) .toast { bottom: auto; }
   .steps { margin-bottom: 2.5rem; }
 
@@ -517,5 +531,5 @@ main > :nth-child(n+5) { animation-delay: 0.16s; }
 
 @media (min-width: 960px) {
   .req--admin { grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
-  .side { position: sticky; top: 1.5rem; }
+  .side { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 }
