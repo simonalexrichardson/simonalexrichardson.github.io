@@ -1,17 +1,104 @@
 ---
-import CtaPair from '../CtaPair.astro';
+import LeadForm from '../LeadForm.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import { site } from '../../config/site';
+const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
+
+const next = [
+  { title: 'You send it', body: 'Fill this in, or WhatsApp me. Two minutes, tops.' },
+  { title: 'I take a look', body: "I go through your site, or your business if you don't have one yet." },
+  { title: 'You hear back the same day', body: "Three things I'd fix, in plain English, and what it would cost. No hard sell." },
+];
 ---
 
-<section class="final">
+<section class="final" id="review">
   <div class="container">
-    <h2 class="m-heading">Let's get your website bringing you work.</h2>
-    <p class="m-lede">No jargon, no obligation. Got a site already? Send me the link and I'll tell you three things I'd fix, free.</p>
-    <CtaPair />
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>08</b> &nbsp;Free website review</p>
+      <h2 class="h-section">Send me your website. <span class="dim">I'll tell you three things I'd fix, free.</span></h2>
+    </div>
+
+    <div class="final__grid">
+      <div class="final__side" data-reveal>
+        <ol class="final__next" role="list">
+          {next.map((n, i) => (
+            <li>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{n.title}</h3>
+                <p>{n.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="final__form" data-reveal style="--d:1">
+        <LeadForm
+          submitLabel="Send for my free review"
+          successTitle="Thanks, that's with me."
+          successBody="You'll hear back from me by email the same day."
+          fields={[
+            { name: 'name', label: 'Your name', required: true, autocomplete: 'name' },
+            { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
+            { name: 'website', label: 'Your website', autocomplete: 'url', hint: "Don't have one? Leave it blank." },
+            { name: 'message', label: 'What does your business do?', required: true, multiline: true },
+          ]}
+        />
+      </div>
+
+      <div class="final__other" data-reveal>
+        <p class="mono">Rather talk?</p>
+        <WhatsAppButton />
+        {phoneDisplay && <a class="final__phone" href={`tel:${site.phone}`}>Or call {phoneDisplay}</a>}
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .final { background: var(--bg-subtle); text-align: center; }
-  .final :global(.m-lede) { margin-inline: auto; }
-  .final :global(.cta-pair) { margin-top: 2rem; justify-content: center; }
+  .final__grid { display: grid; gap: clamp(2rem, 4vw, 3rem); }
+
+  .final__next { list-style: none; display: grid; border-top: 1px solid var(--ink); }
+  @media (min-width: 800px) {
+    .final__next { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .final__next li + li { border-left: 1px solid var(--line); }
+  }
+
+  .final__next li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .final__next .mono { color: var(--accent-text); }
+
+  .final__next h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    margin-bottom: 0.25rem;
+  }
+
+  .final__next p { color: var(--muted); max-width: 32ch; margin-inline: auto; }
+
+  .final__other { display: grid; justify-items: center; gap: 0.75rem; }
+  .final__other .mono { text-transform: uppercase; color: var(--muted); }
+  .final__phone { font-weight: 600; border-bottom: 1px solid currentColor; }
+
+  .final__form {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  .final__form :global(.lead) { max-width: none; }
+
 </style>

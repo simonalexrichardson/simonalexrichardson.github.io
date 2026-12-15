@@ -4,10 +4,16 @@
  *
  * README.md lists anything still to fill in.
  */
-/** Change these two numbers and every price on the site follows. */
-const buildFrom = 499;
-const carePerMonth = 9.99;
-const firstYear = Math.round(buildFrom + carePerMonth * 12);
+/**
+ * Prices. Every price on the site comes from here.
+ * Two ways to pay for the same sites: monthly (nothing upfront, 12-month minimum, care included)
+ * or once (a fixed price, with care as an optional extra).
+ */
+const minimumMonths = 12;
+const careMonthly = 25;
+
+/** Founding offer: lower the "left" number by hand as places go. At 0 the offer disappears. */
+const founding = { places: 5, left: 5, monthlyOff: 10, onceOff: 100 };
 
 export const site = {
   name: 'Simon Richardson',
@@ -28,31 +34,40 @@ export const site = {
 
   location: { town: 'Hitchin', county: 'Hertfordshire', country: 'GB' },
   serviceArea: ['Hertfordshire', 'Cambridgeshire'],
+  /** Named on the site so people nearby see their own town (and so does Google). */
+  towns: ['Hitchin', 'Letchworth', 'Baldock', 'Stevenage', 'Royston', 'Hertford', 'Welwyn', 'St Albans', 'Biggleswade', 'Cambridge'],
 
   pricing: {
-    build: {
-      name: 'Website build',
-      price: `from £${buildFrom.toLocaleString('en-GB')}`,
-      amount: buildFrom,
-      summary: 'A bespoke site, designed around your business and usually live within a week.',
-      includes: [
-        'Designed for your business, not a template',
-        'Built for phones first',
-        'Set up to be found on Google locally',
-        'Your domain, in your name',
-      ],
+    minimumMonths,
+    founding,
+    /** One price, no tiers. Anything bigger is quoted after a chat. */
+    plan: {
+      name: 'Your website',
+      pages: 'Up to five pages',
+      summary: 'Room for your services, your work, reviews and how to get hold of you. Enough for almost every trade, shop, café or startup.',
+      monthly: 79,
+      once: 795,
     },
+    /** Shown in the "Something bigger?" block next to the price */
+    bigger: ['Online shops', 'Booking systems', 'Customer logins', 'Custom tools and web apps', 'More than five pages'],
+    /** In every plan, whichever way they pay */
+    includes: [
+      'Designed for your business, not a template',
+      'Built for phones first, and fast',
+      'Set up to be found on Google locally',
+      'Your domain, in your name',
+    ],
     care: {
-      name: 'Care plan',
-      price: `£${carePerMonth}/month`,
-      amount: carePerMonth,
-      summary: 'I look after it so you never have to think about it.',
-      includes: ['Hosting', 'Security', 'Backups', 'Up to 30 mins of changes a month'],
+      name: 'Care',
+      monthly: careMonthly,
+      includes: ['Hosting', 'Security and backups', 'Up to 30 minutes of changes a month', 'Same-day replies'],
     },
-    note: `Every site comes with a care plan for the first 12 months, so your first year starts from £${firstYear.toLocaleString('en-GB')}, all in.`,
   },
 };
 
 const whatsappText = encodeURIComponent("Hi Simon, I've seen your website and I'd like a chat about mine.");
 export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${whatsappText}` : '/contact';
 export const serviceAreaText = site.serviceArea.join(' and ');
+
+/** "£1,234" */
+export const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;

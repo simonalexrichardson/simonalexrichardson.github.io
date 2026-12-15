@@ -11,77 +11,45 @@ const html = `
 <html>
 <head>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=JetBrains+Mono:wght@400;500&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     width: 1200px;
     height: 630px;
-    font-family: 'Inter', system-ui, sans-serif;
-    background: #f8f7f4;
+    background: #f4f3ef;
+    color: #0c0c0b;
+    padding: 64px 80px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 80px 96px;
-    color: #18170f;
-    position: relative;
+    justify-content: space-between;
   }
-  .mark {
-    width: 128px;
-    height: 128px;
+  .top, .bottom {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 40px; transform: scale(.75); transform-origin: left top;
-  }
-  .mark svg { width: 128px; height: 128px; }
-  h1 {
-    font-size: 68px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
-    margin-bottom: 24px;
-  }
-  p {
-    font-size: 32px;
-    color: #6b6860;
-    line-height: 1.4;
-    max-width: 880px;
-  }
-  .url {
-    position: absolute;
-    bottom: 56px;
-    left: 96px;
-    font-size: 22px;
-    color: #a09d98;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .pulse {
-    position: absolute;
-    bottom: 56px;
-    right: 96px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 20px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #a09d98;
+    color: #5c5b56;
+    padding-block: 16px;
   }
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #16a34a;
+  .top { border-block: 1px solid #d9d7d0; }
+  .bottom { border-top: 1px solid #0c0c0b; color: #0c0c0b; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #18a550; margin-right: 12px; }
+  h1 {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 84px;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    max-width: 1000px;
   }
+  h1 span { color: #8a8983; }
 </style>
 </head>
 <body>
-  <div class="mark">${readFileSync(resolve(__dirname, '../public/favicon.svg'), 'utf8')}</div>
-  <h1>Your website should be bringing you work.</h1>
-  <p>Bespoke websites from Hitchin, built and looked after by Simon Richardson.</p>
-  <div class="url">simonrichardson.dev</div>
+  <div class="top"><span>Hitchin, Hertfordshire</span><span><span class="dot"></span>Taking on new projects</span></div>
+  <h1>I build websites that bring local businesses work. <span>Built and looked after from Hitchin.</span></h1>
+  <div class="bottom"><span>Simon Richardson</span><span>simonrichardson.dev</span></div>
 </body>
 </html>
 `;

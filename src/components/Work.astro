@@ -15,531 +15,225 @@ const liveCaseStudies = new Set(
   )).map((cs) => `/case-studies/${cs.id}`),
 );
 
-const featuredCaseStudy = featured.caseStudy && liveCaseStudies.has(featured.caseStudy)
-  ? featured.caseStudy
-  : null;
+const all = [featured, ...projects].map((p) => {
+  const cs = p.caseStudy && liveCaseStudies.has(p.caseStudy) ? p.caseStudy : null;
+  return { ...p, href: p.noLink ? null : cs ?? p.url, external: !cs };
+});
+const host = (url: string) => (url ? new URL(url).hostname.replace(/^www\./, '') : '');
 ---
 
-<section id="work">
+<section id="work" class="work">
   <div class="container">
-  <p class="section-label">Work</p>
-  <h2 class="m-heading work__heading">Things I've built. Have a click around.</h2>
-  <a
-    href={featuredCaseStudy ?? featured.url}
-    class="work-featured"
-    target={featuredCaseStudy ? undefined : '_blank'}
-    rel={featuredCaseStudy ? undefined : 'noopener noreferrer'}
-    aria-label={featuredCaseStudy ? `Read the ${featured.name} case study` : `Visit ${featured.name} (opens in new tab)`}
-  >
-    <div class="work-featured__image-wrap">
-      <Image
-        src={shot(featured.image)}
-        alt={featured.imageAlt}
-        class="work-featured__image"
-        widths={[640, 1000, 1280]}
-        sizes="(max-width: 1080px) 100vw, 1000px"
-        format="webp"
-        quality={72}
-        loading="lazy"
-      />
-      <span class="card-arrow" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
-      </span>
-    </div>
-    <div class="work-featured__body">
-      <div class="work-card__meta">
-        <span class="tag">{featured.tag}</span>
-        <span class="work-card__url">{new URL(featured.url).hostname}</span>
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>02</b> &nbsp;Work ({all.length})</p>
+      <div>
+        <h2 class="h-section">Sites I've built. <span class="dim">All live, have a click around.</span></h2>
       </div>
-      <h3 class="work-featured__name">{featured.name}</h3>
-      <p class="work-featured__desc">{featured.description}</p>
     </div>
-  </a>
 
-  <ul class="work-grid" role="list">
-    {
-      projects.map((project) => {
-        const cs = project.caseStudy && liveCaseStudies.has(project.caseStudy)
-          ? project.caseStudy
-          : null;
-        const cardBody = (
+    <ul class="grid" role="list">
+      {all.map((p, i) => {
+        const inner = (
           <>
-            <div class="work-card__image-wrap">
+            <div class="item__img">
               <Image
-                src={shot(project.image)}
-                alt={project.imageAlt}
-                class="work-card__image"
-                widths={[420, 640, 900]}
-                sizes="(max-width: 580px) 100vw, 500px"
+                src={shot(p.image)}
+                alt={p.imageAlt}
+                widths={[420, 640, 1000, 1400]}
+                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 1220px"
                 format="webp"
                 quality={72}
                 loading="lazy"
               />
-              {!project.noLink && (
-                <span class="card-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
-                </span>
-              )}
             </div>
-            <div class="work-card__body">
-              <div class="work-card__meta">
-                <span class="tag">{project.tag}</span>
-                {!project.noLink && project.url && (
-                  <span class="work-card__url">{new URL(project.url).hostname}</span>
-                )}
-              </div>
-              <h3 class="work-card__name">{project.name}</h3>
-              <p class="work-card__desc">{project.description}</p>
+            <div class="item__meta">
+              <h3>{p.name}</h3>
+              <span class="mono">{p.tag}{!p.noLink && p.url && <> &nbsp;/&nbsp; {host(p.url)}</>}</span>
             </div>
+            <p class="item__desc">{p.description}</p>
           </>
         );
         return (
-          <li class="work-card">
-            {project.noLink ? (
-              <div class="work-card__link work-card__link--static">
-                {cardBody}
-              </div>
-            ) : (
+          <li class={i === 0 || (i === all.length - 1 && (all.length - 1) % 3 === 1) ? 'item item--wide' : 'item'} data-reveal style={`--d:${i % 3}`}>
+            {p.href ? (
               <a
-                href={cs ?? project.url}
-                class="work-card__link"
-                target={cs ? undefined : '_blank'}
-                rel={cs ? undefined : 'noopener noreferrer'}
-                aria-label={cs ? `Read the ${project.name} case study` : `Visit ${project.name} (opens in new tab)`}
+                class="item__link"
+                href={p.href}
+                target={p.external ? '_blank' : undefined}
+                rel={p.external ? 'noopener noreferrer' : undefined}
+                aria-label={p.external ? `Visit ${p.name} (opens in new tab)` : `Read the ${p.name} case study`}
               >
-                {cardBody}
+                {inner}
               </a>
+            ) : (
+              <div class="item__link">{inner}</div>
             )}
           </li>
         );
-      })
-    }
-  </ul>
+      })}
+    </ul>
 
-  {concepts.length > 0 && (
-    <div class="work-concepts">
-      <div class="work-concepts__head">
-        <h2 class="work-concepts__title">Six concept sites. Yours next.</h2>
-        <p class="work-concepts__intro">Built these to show range across industries. Pick one that's close to your thing, I'll make yours.</p>
-      </div>
-      <ul class="concept-grid" role="list">
-        {concepts.map((concept, i) => (
-          <li class={`concept-card concept-card--lean-${i % 3}`}>
-            <span class="concept-card__sticker" aria-hidden="true">concept</span>
-            <a
-              href={concept.url}
-              class="concept-card__image-link"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View the ${concept.name} concept (opens in new tab)`}
-            >
-              <div class="concept-card__image-wrap">
-                <Image
-                  src={shot(concept.image)}
-                  alt={concept.imageAlt}
-                  class="concept-card__image"
-                  widths={[320, 480, 640]}
-                  sizes="(max-width: 880px) 50vw, 330px"
-                  format="webp"
-                  quality={72}
-                  loading="lazy"
-                />
-                <span class="card-arrow card-arrow--sm" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+    {concepts.length > 0 && (
+      <div class="concepts" data-reveal>
+        <div class="concepts__head">
+          <h3>Concepts for trades and local services</h3>
+          <p>Built to show what's possible. Like one? <a href="/#review">I'll make you one like it.</a></p>
+        </div>
+        <ul class="concepts__list" role="list">
+          {concepts.map((c, i) => (
+            <li>
+              <a class="concepts__link" href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`View the ${c.name} concept (opens in new tab)`}>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                <span class="concepts__name">{c.name}</span>
+                <span class="mono concepts__tag">{c.tag}</span>
+                <span class="concepts__img" aria-hidden="true">
+                  <Image src={shot(c.image)} alt="" width={360} format="webp" quality={65} loading="lazy" />
                 </span>
-              </div>
-            </a>
-            <div class="concept-card__body">
-              <div class="concept-card__meta">
-                <span class="tag tag--muted">{concept.tag}</span>
-              </div>
-              <h3 class="concept-card__name">{concept.name}</h3>
-              <a href="/contact" class="concept-card__cta">
-                Want one like this? <span aria-hidden="true">→</span>
+                <span class="concepts__arrow" aria-hidden="true">↗</span>
               </a>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
 </section>
 
 <style>
-  .work__heading { margin-bottom: 2.5rem; }
+  .grid {
+    list-style: none;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem) 1.5rem;
+  }
 
-  .work-featured {
-    display: block;
-    margin-bottom: 1.25rem;
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .item--wide { grid-column: 1 / -1; }
+
+  .item__link { display: block; }
+
+  .item__img {
     overflow: hidden;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    transition:
-      box-shadow var(--transition-slow),
-      border-color var(--transition-slow),
-      transform var(--transition-slow);
+    border: 1px solid var(--line);
+    background: var(--surface);
   }
 
-  .work-featured:hover {
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-  }
-
-  .work-featured__image-wrap {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: var(--bg-subtle);
-    overflow: hidden;
-  }
-
-  .work-featured__image {
+  .item__img :global(img) {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
+    transition: transform 1s var(--ease-out);
   }
 
-  .work-featured__body { padding: 1.5rem 1.75rem 1.75rem; }
+  .item--wide .item__img :global(img) { aspect-ratio: 21 / 9; }
 
-  .work-featured__name {
+  .item a:hover .item__img :global(img) { transform: scale(1.025); }
+
+  .item__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .item__meta h3 {
     font-family: var(--font-display);
-    font-size: var(--text-3xl);
+    font-size: 1.5rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    margin-bottom: 0.5rem;
-    font-variation-settings: "opsz" 144, "SOFT" 40;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
   }
 
-  .work-featured__desc { color: var(--text-muted); max-width: 60ch; }
+  .item--wide .item__meta h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+
+  .item__meta .mono { color: var(--muted); text-transform: uppercase; }
+
+  .item a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+
+  .item__desc { margin: 0.4rem auto 0; color: var(--muted); max-width: 52ch; }
 
   @media (max-width: 640px) {
-    .work-card__meta { justify-content: center; }
-    .work-concepts__head { margin-inline: auto; }
-    .concept-card__cta { align-self: center; }
+    .item__meta { text-align: center; align-items: center; }
+    .item__desc { text-align: center; margin-inline: auto; }
   }
 
-  /* Whole cards are links, so they skip the underlined link style used in body copy. */
-  .work-featured,
-  .work-card__link,
-  .concept-card__image-link,
-  .concept-card__cta { color: inherit; text-decoration: none; }
+  /* ── Concepts: a list, with the screenshot showing on hover ── */
 
-  .work-card__url { font-size: 0.875rem; color: var(--text-muted); overflow-wrap: anywhere; }
-  .work-card__meta .tag,
-  .concept-card__meta .tag { font-size: 0.8125rem; }
-  .work-card__meta .tag { color: var(--text); }
+  .concepts { margin-top: clamp(4.5rem, 9vw, 7rem); }
 
-  /* ── Grid cards ── */
-
-  .work-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    list-style: none;
-  }
-
-  @media (max-width: 580px) {
-    .work-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .work-card__link {
-    display: block;
-    height: 100%;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
-    transition:
-      box-shadow var(--transition-slow),
-      border-color var(--transition-slow),
-      transform var(--transition-slow);
-  }
-
-  .work-card__link:hover {
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-3px);
-    outline: none;
-  }
-
-  /* Static showcase variant: shown but not interactive. */
-  .work-card__link--static {
-    cursor: default;
-  }
-
-  .work-card__link--static:hover {
-    box-shadow: var(--shadow-card);
-    border-color: var(--border);
-    transform: none;
-  }
-
-  .work-card__link--static:hover .work-card__image {
-    transform: none;
-  }
-
-  .work-card__image-wrap {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    background: var(--bg-subtle);
-    overflow: hidden;
-  }
-
-  .work-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--transition-slow);
-  }
-
-  .work-card__link:hover .work-card__image {
-    transform: scale(1.03);
-  }
-
-  .work-card__body {
-    padding: 1.125rem 1.25rem 1.375rem;
-  }
-
-  .work-card__meta {
+  .concepts__head {
     display: flex;
+    flex-direction: column;
+    align-items: center;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem;
-    margin-bottom: 0.5rem;
+    gap: 0.5rem 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink);
   }
 
-  .work-card__name {
-    font-size: var(--text-xl);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    margin-bottom: 0.35rem;
-  }
-
-  .work-card__desc {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: 1.55;
-  }
-
-  /* ── Concepts (speculative builds) ── */
-
-  .work-concepts {
-    margin-top: 3rem;
-    padding-top: 2.25rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .work-concepts__head {
-    margin-bottom: 1.5rem;
-    max-width: 60ch;
-  }
-
-  .work-concepts__title {
+  .concepts__head h3 {
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    margin-bottom: 0.4rem;
-    font-variation-settings: "opsz" 144, "SOFT" 40;
+    letter-spacing: -0.04em;
   }
 
-  .work-concepts__intro {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: 1.55;
-  }
+  .concepts__head p { color: var(--muted); }
 
-  .concept-grid {
+  .concepts__list { list-style: none; }
+
+  .concepts__list a {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    list-style: none;
-  }
-
-  @media (max-width: 880px) {
-    .concept-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-  }
-
-  /* Stay 2-col down to phones; only collapse on the very narrowest screens. */
-  @media (max-width: 360px) {
-    .concept-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .concept-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: visible;
-    box-shadow: var(--shadow-card);
-    transition:
-      box-shadow var(--transition-slow),
-      border-color var(--transition-slow),
-      transform var(--transition-slow);
-  }
-
-  /* Tiny varying idle tilt so the grid feels hand-arranged */
-  .concept-card--lean-0 { transform: rotate(-0.6deg); }
-  .concept-card--lean-1 { transform: rotate(0.5deg); }
-  .concept-card--lean-2 { transform: rotate(-0.3deg); }
-
-  .concept-card:hover,
-  .concept-card:focus-within {
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-3px) rotate(0deg);
-    z-index: 2;
-  }
-
-  /* Handwritten 'concept' sticker badge — slightly off-axis */
-  .concept-card__sticker {
-    position: absolute;
-    top: -0.7rem;
-    right: 0.75rem;
-    z-index: 3;
-    font-family: var(--font-hand);
-    font-size: 1.05rem;
-    line-height: 1;
-    color: var(--accent-on);
-    background: var(--accent);
-    padding: 0.25em 0.7em 0.3em;
-    border-radius: 6px;
-    transform: rotate(4deg);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    pointer-events: none;
-    transition: transform var(--transition);
-  }
-
-  .concept-card:hover .concept-card__sticker {
-    transform: rotate(-3deg) scale(1.05);
-  }
-
-  .concept-card__image-link {
-    display: block;
-    text-decoration: none;
-  }
-
-  .concept-card__image-wrap {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    background: var(--bg-subtle);
-    overflow: hidden;
-    border-top-left-radius: var(--radius-md);
-    border-top-right-radius: var(--radius-md);
-  }
-
-  .concept-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--transition-slow);
-  }
-
-  .concept-card:hover .concept-card__image {
-    transform: scale(1.03);
-  }
-
-  .concept-card__body {
-    padding: 0.875rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    flex: 1;
-  }
-
-  .concept-card__meta {
-    margin: 0;
-  }
-
-  .concept-card__name {
-    font-size: var(--text-base);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-  }
-
-  .concept-card__cta {
-    margin-top: auto;
-    /* Generous tap target on mobile while keeping visual flush via negative outer margin. */
-    padding: 0.625rem 0.5rem;
-    margin-inline: -0.5rem;
-    margin-bottom: -0.25rem;
-    display: inline-block;
-    align-self: flex-start;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--accent-text);
-    transition: color var(--transition);
-  }
-
-  .concept-card__cta span {
-    display: inline-block;
-    transition: transform var(--transition);
-  }
-
-  .concept-card__cta:hover span,
-  .concept-card__cta:focus-visible span {
-    transform: translateX(3px);
-  }
-
-  /* ── Persistent corner arrow (replaces hover-only overlays) ── */
-
-  .card-arrow {
-    position: absolute;
-    top: 0.625rem;
-    right: 0.625rem;
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
+    grid-template-columns: 3rem 1fr auto 2rem;
     align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: rgba(24, 23, 15, 0.78);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    color: #fff;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+    transition: padding var(--transition-slow);
+  }
+
+  .concepts__list .mono { color: var(--faint); text-transform: uppercase; }
+
+  .concepts__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-align: left;
+  }
+
+  .concepts__arrow { font-size: 1.25rem; text-align: right; transition: transform var(--transition); }
+
+  .concepts__img {
+    position: absolute;
+    right: 18%;
+    top: 50%;
+    width: 240px;
+    z-index: 2;
     pointer-events: none;
-    transition: transform var(--transition), background var(--transition);
+    opacity: 0;
+    transform: translateY(-50%) rotate(-2deg) scale(0.94);
+    transition: opacity 220ms ease, transform 400ms var(--ease-out);
   }
 
-  .card-arrow svg {
-    width: 14px;
-    height: 14px;
+  .concepts__img :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--ink); }
+
+  @media (hover: hover) and (min-width: 900px) {
+    .concepts__list a:hover { padding-left: 0.75rem; }
+    .concepts__list a:hover .concepts__img { opacity: 1; transform: translateY(-50%) rotate(-2deg) scale(1); }
+    .concepts__list a:hover .concepts__arrow { transform: translate(3px, -3px); }
   }
 
-  .card-arrow--sm {
-    top: 0.5rem;
-    right: 0.5rem;
-    width: 28px;
-    height: 28px;
-  }
-
-  .card-arrow--sm svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  .work-featured:hover .card-arrow,
-  .work-card__link:hover .card-arrow,
-  .concept-card__image-link:hover .card-arrow,
-  .concept-card__image-link:focus-visible .card-arrow {
-    transform: translate(2px, -2px);
-    background: rgba(24, 23, 15, 0.92);
+  @media (max-width: 640px) {
+    .concepts__head { justify-content: center; text-align: center; }
+    .concepts__list a { grid-template-columns: 2.25rem 1fr 1.5rem; }
+    .concepts__tag { display: none; }
   }
 </style>

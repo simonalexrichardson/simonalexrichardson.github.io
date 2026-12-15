@@ -4,9 +4,11 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(__dirname, '../public/images');
+// The homepage reads its screenshots from src/assets/work. SHOTS_DIR overrides it (to check new shots first).
+const outDir = process.env.SHOTS_DIR ?? resolve(__dirname, '../src/assets/work');
 
-const sites = [
+const only = process.argv.slice(2);
+const allSites = [
   { name: 'reaperdrones', url: 'https://www.reaperdrones.com' },
   { name: 'guildraven',   url: 'https://www.guildraven.com' },
   { name: 'family-productivity-app', url: 'https://www.quietloon.com' },
@@ -14,6 +16,7 @@ const sites = [
   { name: 'nonstarters',  url: 'https://www.thenonstarters.com' },
   { name: 'shabbyroads',  url: 'https://www.shabbyroadband.co.uk' },
   { name: 'hannahshomemade', url: 'https://hannahshomemade.co.uk' },
+  { name: 'bandhamster',  url: 'https://bandhamster.com' },
   { name: 'voltline',     url: 'https://voltline-electrical.vercel.app' },
   { name: 'hartley',      url: 'https://wildmoor-gardens.vercel.app' },
   { name: 'northbridge',  url: 'https://northbridge-plumbing.vercel.app' },
@@ -21,6 +24,8 @@ const sites = [
   { name: 'tideway',      url: 'https://tideway-swim-academy.vercel.app' },
   { name: 'cobalt',       url: 'https://aero-mandate-radar.vercel.app' },
 ];
+// Pass names to retake just those, e.g. `node scripts/screenshot.mjs altitude bandhamster`.
+const sites = only.length ? allSites.filter((s) => only.includes(s.name)) : allSites;
 
 // Vercel Firewall fingerprints headless Chromium beyond UA. Use real Chrome +
 // stealth tweaks (drop the automation flag, hide navigator.webdriver) to bypass.
@@ -60,6 +65,15 @@ for (const site of sites) {
       continue;
     }
     await page.waitForTimeout(1500);
+    // Close any cookie banner so it isn't in the shot (Reject first, so nothing gets tracked).
+    for (const label of [/^reject( all)?$/i, /^decline$/i, /^accept( all)?$/i, /^got it$/i]) {
+      const button = page.getByRole('button', { name: label }).first();
+      if (await button.isVisible().catch(() => false)) {
+        await button.click().catch(() => {});
+        await page.waitForTimeout(600);
+        break;
+      }
+    }
     await page.screenshot({
       path: `${outDir}/${site.name}.jpg`,
       type: 'jpeg',

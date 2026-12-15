@@ -99,7 +99,7 @@ const fmt = (d: Date) =>
     transition: color var(--transition);
   }
 
-  .uses__back:hover { color: var(--accent); }
+  .uses__back:hover { color: var(--accent-text); }
 
   .uses__header {
     margin-block: 1.25rem 0;
@@ -122,13 +122,13 @@ const fmt = (d: Date) =>
   }
 
   .uses__intro a {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration: underline;
     text-decoration-color: var(--accent-subtle);
     text-underline-offset: 3px;
   }
 
-  .uses__intro a:hover { text-decoration-color: var(--accent); }
+  .uses__intro a:hover { text-decoration-color: var(--accent-text); }
 
   .uses__updated {
     font-size: var(--text-xs);
@@ -195,7 +195,7 @@ const fmt = (d: Date) =>
 
   .uses__body li:last-child { margin-bottom: 0; }
 
-  .uses__body li::marker { color: var(--accent); }
+  .uses__body li::marker { color: var(--accent-text); }
 
   .uses__body strong { font-weight: 700; color: var(--text); }
 
@@ -208,8 +208,8 @@ const fmt = (d: Date) =>
   }
 
   .uses__body a:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
+    color: var(--accent-text);
+    text-decoration-color: var(--accent-text);
   }
 
   .uses__cta {

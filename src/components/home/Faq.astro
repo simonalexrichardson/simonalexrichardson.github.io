@@ -1,78 +1,95 @@
 ---
+import { whatsappHref, site, gbp } from '../../config/site';
+const { plan, care, minimumMonths } = site.pricing;
+
 const faqs = [
-  {
-    q: 'Do I own my site?',
-    a: 'Yes. The domain is in your name, and the words, photos and design are yours.',
-  },
-  {
-    q: 'Why not just use Wix or Squarespace?',
-    a: "You could, and they're fine if you enjoy that sort of thing. But you'd be building it yourself and paying every month, and it tends to end up looking like everyone else's. With me it's done for you, and there's someone to message when you need a change.",
-  },
-  {
-    q: 'What if I already have a domain?',
-    a: "Keep it. I'll point it at the new site when it's ready, and your web address stays the same.",
-  },
-  {
-    q: 'Can I update it myself?',
-    a: "Most people just send me the change, and up to 30 minutes a month is included in the care plan. If there's something you want to edit yourself all the time, like a menu or a list of dates, tell me and we'll talk about setting that up.",
-  },
-  {
-    q: 'What happens after the first 12 months?',
-    a: "Stay on the care plan month to month, or stop whenever you like. If you stop, you keep your domain and I'll hand over the code so someone else can host it. Nothing locks you in.",
-  },
-  {
-    q: 'What happens if you get hit by a bus?',
-    a: "You get the code and the logins. It's your site, so another developer could pick it up and carry on.",
-  },
+  { q: 'Should I pay monthly or pay once?', a: `Whichever suits you. Monthly means nothing upfront: ${gbp(plan.monthly)} a month for ${minimumMonths} months with care included, then ${gbp(care.monthly)} a month or you leave and take the site with you. Paying once is a fixed ${gbp(plan.once)}, with care as an optional extra.` },
+  { q: "What if I don't like it?", a: "You don't pay a penny until your site is live and you're happy with it. If something isn't right, I keep working on it until it is." },
+  { q: 'Will it get me on Google?', a: "I set up the local search basics properly, so people searching nearby for what you do can find you: fast pages, the right titles and descriptions, your town and services in the places Google looks. Nobody can honestly promise you the top spot, and anyone who does is guessing. But you'll be in the running, which most small business sites aren't." },
+  { q: 'Can you just build it, with nothing after?', a: `Yes. Pick "pay once": a fixed ${gbp(plan.once)}, paid when it's live and you're happy. I set it up on hosting in your own name, hand over every login, and you owe me nothing more. No monthly fees from me. If you want a change later, just ask and I'll give you a fixed price for it.` },
+  { q: 'What if I need something bigger?', a: "Online shops, booking systems, customer logins, custom tools, or more than five pages: every one is different, so we have a chat first. You get a fixed quote before anything starts, and we can spread the payments so it doesn't hit you all at once." },
+  { q: 'Do you use AI?', a: "Yes, and I'm not going to pretend otherwise. It helps me build faster, which is part of why my prices are what they are. But it doesn't run the show: I check everything it produces, I design and test the site myself, and I look after the hosting, security and backups personally." },
+  { q: 'What do you need from me?', a: "Not much. A chat about what you do, some photos of your work if you have them, and your logo if you've got one. If you haven't, I can design one. I'll write the words with you, so you don't need to be a writer." },
+  { q: 'Can you set up a proper email address?', a: "Yes. Something like you@yourbusiness.co.uk instead of a Gmail or Hotmail address. It works in the same email app on your phone, and it makes you look properly established." },
+  { q: 'Do I own my site?', a: 'Yes. The domain is in your name, and the words, photos and design are yours.' },
+  { q: 'How quickly can it be live?', a: "Usually within about a week of our first chat. The quicker you can send photos and a few words about what you do, the quicker it goes." },
+  { q: 'Why not just use Wix or Squarespace?', a: "You could, and they're fine if you enjoy that sort of thing. But you'd be building it yourself and paying every month, and it tends to end up looking like everyone else's. With me it's done for you, and there's someone to message when you need a change." },
+  { q: 'What if I already have a domain?', a: "Keep it. I'll point it at the new site when it's ready, and your web address stays the same." },
+  { q: 'Can I update it myself?', a: "Most people just send me the change, and up to 30 minutes a month is included in care. If there's something you want to edit yourself all the time, like a menu or a list of dates, tell me and we'll talk about setting that up." },
+  { q: `What happens after the first ${minimumMonths} months?`, a: `Carry on with care at ${gbp(care.monthly)} a month, month to month, or stop whenever you like. If you stop, you keep your domain and I'll hand over the code so someone else can host it.` },
+  { q: 'What happens if you get hit by a bus?', a: "You get the code and the logins. It's your site, so another developer could pick it up and carry on." },
 ];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 ---
 
-<section class="faq">
+<section class="faq" id="faq">
   <div class="container">
-    <p class="section-label">Questions</p>
-    <h2 class="m-heading">The ones people actually ask.</h2>
-    <div class="faq__list">
-      {faqs.map((f) => (
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>07</b> &nbsp;Questions</p>
+      <div>
+        <h2 class="h-section">Questions people ask.</h2>
+        <p class="lede">Something else? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">Ask me on WhatsApp</a> and you'll get a straight answer.</p>
+      </div>
+    </div>
+    <div class="faq__list" data-reveal>
+      {faqs.map((f, i) => (
         <details>
-          <summary>{f.q}</summary>
+          <summary><span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="faq__q">{f.q}</span></summary>
           <p>{f.a}</p>
         </details>
       ))}
     </div>
   </div>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 </section>
 
 <style>
-  .faq__list { margin-top: 2rem; max-width: 760px; }
+  .faq__list { border-top: 1px solid var(--ink); max-width: 860px; margin-inline: auto; }
 
-  details { text-align: left; border-top: 1px solid var(--border-strong); }
-  details:last-child { border-bottom: 1px solid var(--border-strong); }
+  details { text-align: left; border-bottom: 1px solid var(--line); }
 
   summary {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 3rem 1fr 1.5rem;
     align-items: center;
     gap: 1rem;
-    min-height: 48px;
-    padding-block: 1rem;
-    font-weight: 650;
+    min-height: 64px;
+    padding-block: 1.1rem;
     cursor: pointer;
     list-style: none;
   }
 
   summary::-webkit-details-marker { display: none; }
+  summary .mono { color: var(--faint); }
+
+  .faq__q {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
 
   summary::after {
     content: '+';
-    flex-shrink: 0;
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    line-height: 1;
-    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    text-align: right;
     transition: transform var(--transition);
   }
 
   details[open] summary::after { transform: rotate(45deg); }
+  summary:hover .faq__q { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-  details p { color: var(--text-muted); padding-bottom: 1.25rem; max-width: 62ch; }
+  details p { color: var(--muted); padding: 0 2.5rem 1.5rem 4rem; max-width: 66ch; }
+
+  @media (max-width: 640px) {
+    summary { grid-template-columns: 2.25rem 1fr 1.25rem; }
+    details p { padding: 0 0 1.25rem 3.25rem; }
+  }
 </style>

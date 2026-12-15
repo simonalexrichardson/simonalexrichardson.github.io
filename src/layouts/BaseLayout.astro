@@ -1,17 +1,16 @@
 ---
 import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource-variable/fraunces/full-italic.css';
-import '@fontsource/caveat/400.css';
-import '@fontsource/caveat/600.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 
-// Critical font URLs for preload (Vite resolves to hashed asset paths at build)
-import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
-import frauncesLatinItalic from '@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2?url';
-import caveatLatin from '@fontsource/caveat/files/caveat-latin-400-normal.woff2?url';
+// Font URLs to preload, so text never shows in a fallback font then swaps (the flicker) (Vite resolves to a hashed asset path at build)
+import displayLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import bodyLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import Nav from '../components/Nav.astro';
 import BackToTop from '../components/BackToTop.astro';
+import StickyCta from '../components/StickyCta.astro';
 import { site, serviceAreaText } from '../config/site';
 
 interface Props {
@@ -22,7 +21,7 @@ interface Props {
 
 const {
   title = 'Websites for small businesses in Hitchin, Herts & Cambs · Simon Richardson',
-  description = `Bespoke websites for small businesses, trades, bands and clubs in ${serviceAreaText}, built and looked after by one person you can actually talk to.`,
+  description = `Websites for local businesses in ${serviceAreaText}. Nothing upfront, £${site.pricing.plan.monthly} a month, or a fixed £${site.pricing.plan.once} once. Built and looked after by Simon in Hitchin, who replies the same day.`,
   ogImage = '/images/og-image.png',
 } = Astro.props;
 
@@ -71,12 +70,14 @@ const seoJsonLd = {
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Services',
-        itemListElement: [site.pricing.build, site.pricing.care].map((p) => ({
-          '@type': 'Offer',
-          priceCurrency: 'GBP',
-          price: p.amount,
-          itemOffered: { '@type': 'Service', name: p.name, description: p.summary },
-        })),
+        itemListElement: [
+          {
+            '@type': 'Offer',
+            priceCurrency: 'GBP',
+            price: site.pricing.plan.once,
+            itemOffered: { '@type': 'Service', name: 'Small business website', description: site.pricing.plan.summary },
+          },
+        ],
       },
     },
   ],
@@ -89,17 +90,20 @@ const seoJsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#6e1423" />
+    <meta name="theme-color" content="#0c0c0b" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Preload critical fonts so the hero/headings don't pop in -->
-    <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
-    {Astro.url.pathname === '/' && <link rel="preload" href={frauncesLatinItalic} as="font" type="font/woff2" crossorigin />}
-    <link rel="preload" href={caveatLatin} as="font" type="font/woff2" crossorigin />
+    <!-- Preload the display font so headings don't pop in -->
+    <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+
+    <!-- Lets CSS hide scroll-reveal content only when JS is running -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
 
     <!-- Sitemap -->
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -122,7 +126,7 @@ const seoJsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
-    <meta property="og:image:alt" content="Your website should be bringing you work. Simon Richardson, web design in Hitchin." />
+    <meta property="og:image:alt" content="I build websites that bring local businesses work. Simon Richardson, web design in Hitchin." />
     <meta property="og:site_name" content="Simon Richardson" />
     <meta property="og:locale" content="en_GB" />
 
@@ -131,7 +135,7 @@ const seoJsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-    <meta name="twitter:image:alt" content="Your website should be bringing you work. Simon Richardson, web design in Hitchin." />
+    <meta name="twitter:image:alt" content="I build websites that bring local businesses work. Simon Richardson, web design in Hitchin." />
 
     <!-- Indexing: allowed -->
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -159,5 +163,19 @@ const seoJsonLd = {
     <Nav />
     <slot />
     <BackToTop />
+    <StickyCta />
+    <script>
+      // Fade sections up as they scroll into view. Transform only, so nothing shifts.
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      items.forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>

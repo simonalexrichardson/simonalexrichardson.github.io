@@ -4,7 +4,7 @@
 
 <script>
   const link = document.querySelector<HTMLElement>('[data-to-top]')!;
-  const update = () => link.classList.toggle('to-top--on', window.scrollY > 600);
+  const update = () => link.classList.toggle('to-top--on', window.scrollY > 900);
   window.addEventListener('scroll', update, { passive: true });
   update();
 </script>
@@ -12,25 +12,27 @@
 <style>
   .to-top {
     position: fixed;
-    right: calc(1rem + env(safe-area-inset-right, 0px));
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    right: calc(1.25rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 48px;
     height: 48px;
-    border-radius: 50%;
-    color: var(--text);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-card-hover);
+    border-radius: 2px;
+    color: var(--on-ink);
+    background: var(--ink);
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition), visibility var(--transition), background-color var(--transition);
+    transform: translateY(8px);
+    transition: opacity var(--transition), visibility var(--transition), transform var(--transition), background-color var(--transition);
   }
 
-  .to-top--on { opacity: 1; visibility: visible; }
-  .to-top:hover { background: var(--bg-subtle); }
+  .to-top--on { opacity: 1; visibility: visible; transform: none; }
+  .to-top:hover { background: var(--accent); }
   .to-top svg { width: 20px; height: 20px; }
+
+  /* Phones get the sticky WhatsApp bar instead. */
+  @media (max-width: 760px) { .to-top { display: none; } }
 </style>

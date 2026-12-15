@@ -1,36 +1,48 @@
 ---
 import { Image } from 'astro:assets';
-// TODO: use a different photo from the hero, ideally one behind the kit.
-import simon from '../../assets/simon.jpg';
+import drums from '../../assets/simon-drums.jpg';
+import { whatsappHref, site } from '../../config/site';
 ---
 
 <section id="about" class="about-section">
-  <div class="container about">
-    <Image
-      src={simon}
-      alt="Simon Richardson"
-      width={360}
-      height={360}
-      format="webp"
-      quality={75}
-      class="about__photo"
-    />
-    <div>
-      <p class="section-label">About me</p>
-      <h2 class="m-heading">A real person, just up the road.</h2>
-      <p>
-        I'm Simon. I live in Hitchin with my two kids, and I build websites for local businesses,
-        trades, bands and clubs.
-      </p>
-      <p>
-        I have a day job in enterprise IT, so keeping things running reliably is what I do all week.
-        At weekends you'll usually find me behind a drum kit at a gig.
-      </p>
-      <p>
-        When you work with me, you deal with me. Message me and you'll hear back the same day. Same
-        person from the first chat to the small change you need two years later.
-      </p>
-      <p class="about__now"><span class="pulse-dot about__dot" aria-hidden="true"></span><span data-now></span></p>
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>06</b> &nbsp;About</p>
+      <h2 class="h-section">A real person, just up the road. <span class="dim">Usually behind a drum kit at weekends.</span></h2>
+    </div>
+
+    <div class="about">
+      <figure class="about__media" data-reveal>
+        <Image
+          src={drums}
+          alt="Simon Richardson playing drums on stage under red lights"
+          widths={[480, 653]}
+          sizes="(max-width: 900px) 100vw, 650px"
+          format="webp"
+          quality={80}
+          class="about__photo"
+        />
+        <figcaption class="mono">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-now>Right now in Hitchin</span>
+        </figcaption>
+      </figure>
+      <div class="about__copy" data-reveal style="--d:1">
+        <p class="about__big">
+          I'm Simon. I live in Hitchin with my two kids, and I build websites for local businesses,
+          trades, bands and clubs.
+        </p>
+        <p>
+          I have a day job in enterprise IT, so keeping things running reliably is what I do all week.
+          At weekends you'll usually find me behind a drum kit at a gig.
+        </p>
+        <p>
+          When you work with me, you deal with me. Message me and you'll hear back the same day. Same
+          person from the first chat to the small change you need two years later.
+        </p>
+        <p class="about__towns"><span class="mono">Areas I cover</span>{site.towns.join(', ')}, and everywhere in between.</p>
+        <a href={whatsappHref} class="about__link" target="_blank" rel="noopener noreferrer">Say hello on WhatsApp <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -66,37 +78,59 @@ import simon from '../../assets/simon.jpg';
 </script>
 
 <style>
-  .about__now {
-    min-height: 1.7em;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .about__dot { display: inline-block; margin-right: 0.6em; vertical-align: middle; }
-
-  @media (max-width: 640px) {
-    .about__now { min-height: 3.4em; }
-  }
-
-  .about-section { background: var(--bg-subtle); }
-
-  .about { display: grid; gap: 2rem; }
-
-  @media (min-width: 760px) {
-    .about { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4rem; align-items: center; }
-  }
+  .about { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); max-width: 760px; margin-inline: auto; }
 
   .about :global(.about__photo) {
     width: 100%;
-    max-width: 300px;
-    aspect-ratio: 1;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: 50%;
+    background: var(--ink);
   }
 
-  p:not(.section-label) { color: var(--text-muted); margin-top: 1rem; max-width: 58ch; }
+  /* Fixed height so the ticking clock never moves the layout */
+  .about__media figcaption {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    min-height: 3.4em;
+    padding-top: 0.9rem;
+    justify-content: center;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about__media .pulse-dot { margin-top: 0.4rem; }
+
+  .about__copy { border-top: 1px solid var(--ink); padding-top: 1.25rem; }
+
+  .about__big {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    margin: 0 auto 1.5rem;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+
+  .about__copy p:not(.about__big) { color: var(--muted); margin: 1rem auto 0; max-width: 56ch; }
+
+  .about__towns { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .about__towns .mono { display: block; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+
+  .about__link {
+    display: inline-block;
+    margin-top: 2rem;
+    font-weight: 600;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+
+  .about__link span { display: inline-block; transition: transform var(--transition); }
+  .about__link:hover span { transform: translateX(4px); }
 
   @media (max-width: 640px) {
-    .about :global(.about__photo) { margin-inline: auto; }
+    .about__copy p:not(.about__big) { margin-inline: auto; }
   }
 </style>

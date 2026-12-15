@@ -1,60 +1,126 @@
 ---
-import { site, serviceAreaText } from '../config/site';
+import { site, serviceAreaText, whatsappHref } from '../config/site';
 
 const year = new Date().getFullYear();
-const links = [
-  { href: '/contact', label: 'Contact' },
-  { href: '/privacy', label: 'Privacy' },
-];
+const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
 ---
 
-<footer class="site-footer">
-  <div class="container site-footer__inner">
-    <div>
-      <p class="site-footer__name">{site.name}</p>
-      <p>Websites from {site.location.town}, for {serviceAreaText}.</p>
-      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-      <p class="site-footer__copy">© {site.name} {year}</p>
+<footer class="site-footer band-ink">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div>
+        <p class="site-footer__name">Simon Richardson</p>
+        <p class="site-footer__what">Websites for local businesses.<br />{site.location.town}, {site.location.county}. Working across {serviceAreaText}.</p>
+      </div>
+      <ul role="list">
+        <li class="mono site-footer__head">Contact</li>
+        <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {phoneDisplay && <li><a href={`tel:${site.phone}`}>{phoneDisplay}</a></li>}
+      </ul>
+      <ul role="list">
+        <li class="mono site-footer__head">Site</li>
+        <li><a href="/#work">Work</a></li>
+        <li><a href="/#pricing">Prices</a></li>
+        <li><a href="/#review">Free website review</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+      </ul>
     </div>
-    <ul class="site-footer__links" role="list">
-      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-    </ul>
+    <div class="site-footer__base mono">
+      <span>© {site.name} {year}</span>
+      <span class="site-footer__live" aria-hidden="true">You've been here <b data-live-time>0:00</b><span data-live-load hidden>. Page loaded in <b data-live-speed></b></span><span data-live-quip></span></span>
+      <span><span class="pulse-dot" aria-hidden="true"></span> Taking on new projects</span>
+    </div>
   </div>
 </footer>
 
+<script>
+  const time = document.querySelector<HTMLElement>('[data-live-time]')!;
+  const quip = document.querySelector<HTMLElement>('[data-live-quip]')!;
+  const load = document.querySelector<HTMLElement>('[data-live-load]')!;
+  const speed = document.querySelector<HTMLElement>('[data-live-speed]')!;
+
+  const quips: Record<number, string> = {
+    15: '. Still here? Good sign.',
+    30: ". Half a minute. That's a website doing its job.",
+    60: '. A whole minute. Imagine this was your site.',
+    120: '. Two minutes. We should probably talk.',
+    300: '. Five minutes. Stick the kettle on and message me.',
+    600: ". Ten minutes. At this point we're friends.",
+  };
+
+  let seconds = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    seconds += 1;
+    time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    if (quips[seconds]) { quip.textContent = quips[seconds]; load.hidden = true; }
+  }, 1000);
+
+  // A real measurement from their own browser. Stays quiet if a bad connection made it slow.
+  const showLoadTime = () => {
+    const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (!nav || nav.loadEventEnd <= 0 || nav.loadEventEnd >= 3000) return;
+    speed.textContent = `${(nav.loadEventEnd / 1000).toFixed(2)}s`;
+    load.hidden = false;
+  };
+  if (document.readyState === 'complete') setTimeout(showLoadTime);
+  else addEventListener('load', () => setTimeout(showLoadTime));
+</script>
+
 <style>
-  .site-footer {
-    --container-max: 1080px;
-    border-top: 1px solid var(--border);
-    padding-block: 2.5rem;
-    color: var(--text-muted);
+  .site-footer__live { font-variant-numeric: tabular-nums; text-transform: none; }
+  .site-footer__live b { color: var(--on-ink); font-weight: 500; }
+
+  .site-footer { padding-block: clamp(3rem, 7vw, 5rem) 0; color: var(--on-ink-muted); text-align: center; }
+
+  .site-footer__grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-bottom: 3rem;
   }
 
-  .site-footer__inner {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    flex-wrap: wrap;
+  @media (min-width: 760px) {
+    .site-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
-  .site-footer__name { color: var(--text); font-weight: 650; }
-  .site-footer__copy { margin-top: 0.75rem; font-size: var(--text-sm); }
+  .site-footer__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    color: var(--on-ink);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  ul { list-style: none; }
+  .site-footer__head { text-transform: uppercase; margin-bottom: 0.6rem; }
 
   .site-footer a {
     display: inline-block;
-    padding-block: 0.3rem;
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 3px;
+    padding-block: 0.25rem;
+    color: var(--on-ink);
     overflow-wrap: anywhere;
     transition: color var(--transition);
   }
 
-  .site-footer a:hover { color: var(--accent-text); }
+  .site-footer a:hover { color: var(--on-ink-muted); }
 
-  .site-footer__links { list-style: none; }
+  .site-footer__base {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem 2rem;
+    flex-wrap: wrap;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--ink-line);
+    text-transform: uppercase;
+  }
 
-  @media (max-width: 640px) {
-    .site-footer__inner { flex-direction: column; align-items: center; text-align: center; }
+  .site-footer__base > span:last-child { display: inline-flex; align-items: center; gap: 0.6rem; }
+
+  @media (max-width: 760px) {
+    .site-footer { padding-bottom: 58px; }
   }
 </style>

@@ -2,7 +2,7 @@
 
 Services site for Simon Richardson: bespoke websites for small businesses, trades, bands and clubs in Hertfordshire and Cambridgeshire. Built with [Astro](https://astro.build), hosted on GitHub Pages, with forms handled by a small Cloudflare Worker that emails via Resend.
 
-The site has one job: turn someone who has heard of Simon into a WhatsApp message or an enquiry through the contact form. Adding a website to that form asks for the free site review, so there's only one form.
+The site has one job: turn someone who has heard of Simon into a WhatsApp message or an enquiry through the contact form. Adding a website to that form asks for the free site review. The same form sits at the bottom of the homepage (FinalCta) and on /contact.
 
 ## Local development
 
@@ -27,9 +27,9 @@ cd worker && npx wrangler deploy
 
 Everything below is in `src/config/site.ts` unless it says otherwise.
 
-- [ ] **Second photo:** the About section reuses the same image. Point `src/components/home/About.astro` at a different one, ideally behind the kit.
 - [ ] **Email:** in Cloudflare, Email > Email Routing, enable it for simonrichardson.dev and forward `hello@` to Gmail. Do this before going live, or mail to the address on the site will bounce.
-- [ ] **Prices:** `buildFrom` and `carePerMonth` at the top of the config set every price on the site.
+- [ ] **Prices:** the `pricing` block in the config sets every price on the site (the single monthly and pay-once price, care, the 12-month minimum, the "something bigger" list).
+- [ ] **Founding offer:** lower `founding.left` at the top of the config each time a place goes. At 0 the offer disappears from the site.
 
 ## Environment variables and secrets
 

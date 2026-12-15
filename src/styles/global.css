@@ -1,166 +1,122 @@
 /* ============================================================
    Design tokens
+   Black and white with one splash: a deep green for the things to click
+   and the icons, and a little gold for small details on dark green.
+   Square corners, thin rules, no drop shadows.
    ============================================================ */
 
 :root {
-  --bg: #f8f7f4;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2f0ec;
-  --text: #18170f;
-  --text-muted: #6b6860;
-  --text-faint: #a09d98;
-  /* Dark red — deep wine, properly red (not pink) */
-  --accent: #6e1423;          /* primary brand dark red */
-  --accent-bright: #94182f;   /* slightly brighter for stickers + decoration */
-  --accent-hover: #4f0d18;    /* hover/active deeper */
-  --accent-subtle: rgba(110, 20, 35, 0.10);
-  --accent-on: #ffffff;       /* white on dark red has excellent contrast */
-  /* Orange demoted to a secondary accent */
-  --accent-2: #c85a12;
-  --accent-2-subtle: rgba(200, 90, 18, 0.10);
-  --green: #16a34a;
-  --border: #e4e1da;
-  --border-strong: #ccc9c1;
+  color-scheme: light;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif;
-  --font-hand: 'Caveat', 'Caveat Fallback', 'Bradley Hand', cursive;
+  --paper: #ffffff;
+  --surface: #f6f6f4;
+  --ink: #0c0c0b;
+  --ink-2: #161615;
+  --on-ink: #f4f3ef;
+  --on-ink-muted: #c4c3bd;
 
-  --text-xs:   0.6875rem;
-  --text-sm:   0.875rem;
-  --text-base: 1rem;
-  --text-lg:   1.125rem;
-  --text-xl:   1.25rem;
-  --text-2xl:  1.625rem;
-  --text-3xl:  2.125rem;
-  --text-4xl:  clamp(2.25rem, 5vw, 3.25rem);
-  --text-hero: clamp(2.75rem, 7vw, 4.5rem);
+  --muted: #3f3f3b;
+  --faint: #6b6a65;
+  --line: #e3e2de;
+  --line-strong: #0c0c0b;
+  --ink-line: #2c2c2a;
 
-  --section-gap: clamp(3rem, 6vw, 4.5rem);
-  --container-max: 960px;
-  --container-px: clamp(1.25rem, 5vw, 2.5rem);
-  --nav-h: 56px;
+  --accent: #1b4332;
+  --accent-hover: #245a43;
+  --accent-text: #1b4332;
+  --accent-soft: #e9f1ec;
+  --gold: #d4b062;
+  --ink-hover: #3a3a37;
+  --green: #18a550;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* Old token names still used by the writing and case study layouts */
+  --bg: var(--paper);
+  --bg-surface: var(--surface);
+  --bg-subtle: #f6f6f4;
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --text-faint: var(--faint);
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --accent-subtle: var(--accent-soft);
+  --accent-on: #ffffff;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
 
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --transition: 180ms ease;
-  --transition-slow: 300ms ease;
-}
+  --text-xs: 0.75rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.25rem, 5vw, 4rem);
+  --text-hero: clamp(2.75rem, 7.4vw, 6.5rem);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0e0c;
-    --bg-surface: #181714;
-    --bg-subtle: #1e1c19;
-    --text: #edeae3;
-    --text-muted: #908d86;
-    --text-faint: #5a5750;
-    /* Dark red on dark mode: shift toward a vivid wine-red that pops on near-black */
-    --accent: #d23146;
-    --accent-bright: #e85066;
-    --accent-hover: #b8202e;
-    --accent-subtle: rgba(210, 49, 70, 0.16);
-    --accent-on: #ffffff;
-    --accent-2: #e06b25;
-    --accent-2-subtle: rgba(224, 107, 37, 0.12);
-    --green: #22c55e;
-    --border: #2a2824;
-    --border-strong: #3a3830;
-    --shadow-card: 0 1px 3px rgba(0,0,0,0.3);
-    --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.5);
-  }
-}
+  --section-gap: clamp(3rem, 6vw, 5rem);
+  --container-max: 1320px;
+  --container-px: clamp(1.25rem, 4vw, 3rem);
+  --nav-h: 64px;
 
-/* ============================================================
-   Font-metric fallbacks (minimise FOUT layout shift)
-   ============================================================ */
-
-/* Georgia-derived fallback sized to match Fraunces metrics */
-@font-face {
-  font-family: 'Fraunces Fallback';
-  src: local('Georgia');
-  size-adjust: 105%;
-  ascent-override: 92%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
-
-/* Headings are weight 600. Fraunces at display size is much narrower than Georgia Bold, so
-   without these the heading re-wraps and jumps when the real font lands. The percentages are
-   measured: the width of Fraunces divided by the width of Georgia across the site's headings. */
-@font-face {
-  font-family: 'Fraunces Fallback';
-  font-weight: 500 900;
-  src: local('Georgia Bold'), local('Georgia-Bold');
-  size-adjust: 75%;
-  ascent-override: 92%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback';
-  font-style: italic;
-  font-weight: 500 900;
-  src: local('Georgia Bold Italic'), local('Georgia-BoldItalic');
-  size-adjust: 70.7%;
-  ascent-override: 92%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
-
-/* System cursive fallback sized close to Caveat */
-@font-face {
-  font-family: 'Caveat Fallback';
-  src: local('Bradley Hand'), local('Comic Sans MS'), local('Segoe Script');
-  size-adjust: 110%;
-  ascent-override: 90%;
-  descent-override: 30%;
-  line-gap-override: 0%;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition: 160ms ease;
+  --transition-slow: 500ms var(--ease-out);
 }
 
 /* ============================================================
    Reset
    ============================================================ */
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Ensure [hidden] always wins over any display: flex/grid on the element */
 [hidden] { display: none !important; }
 
+/* No smooth scrolling: flying past whole sections on a long jump reads as a flicker. */
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--nav-h) + 1.5rem);
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(12, 12, 11, 0.3) transparent;
 }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(12, 12, 11, 0.28);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(12, 12, 11, 0.5); }
 
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.7;
-  color: var(--text);
-  background: var(--bg);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01', 'cv11';
+  overflow-x: clip;
 }
 
-img, video { max-width: 100%; height: auto; display: block; }
+img, video, svg { display: block; }
+img, video { max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
+button { font: inherit; }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* ============================================================
    Layout
@@ -172,71 +128,153 @@ a { color: inherit; text-decoration: none; }
   padding-inline: var(--container-px);
 }
 
-section {
-  padding-block: var(--section-gap);
+section { padding-block: var(--section-gap); }
+
+.band-ink {
+  background: var(--ink);
+  color: var(--on-ink);
+  --muted: var(--on-ink-muted);
+  --line: var(--ink-line);
+  --line-strong: var(--on-ink);
+  --accent-text: var(--on-ink);
 }
 
-section + section {
-  border-top: 1px solid var(--border);
+.band-green {
+  background: var(--accent);
+  color: #fff;
+  --muted: #cfe0d6;
+  --line: #2f6149;
+  --line-strong: #fff;
+  --accent-text: var(--gold);
 }
+
+/* Section header: a numbered label on a rule, then the heading. */
+.sec-head {
+  display: grid;
+  gap: 1.5rem 3rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line-strong);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+/* Centred: label on the rule, heading underneath, both in the middle */
+.sec-head { justify-items: center; text-align: center; gap: 1.25rem; }
+.sec-head .h-section { max-width: 24ch; margin-inline: auto; text-wrap: balance; }
+
+.sec-head__label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sec-head__label b { color: var(--accent); font-weight: 600; }
+.band-ink .sec-head__label b { color: var(--on-ink); }
+
+.sec-head .lede { margin-top: 1.25rem; }
 
 /* ============================================================
-   Typography
+   Type
    ============================================================ */
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.section-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 2rem;
-}
-
-.section-label::before {
-  content: '';
-  width: 1.5rem;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-/* Editorial display heading */
-.h-display {
+.display,
+.h-section,
+.m-heading {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variation-settings: "opsz" 144, "SOFT" 40;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
-/* Hand-written annotation */
-.h-note {
-  font-family: var(--font-hand);
-  font-size: 1.35rem;
-  line-height: 1.1;
-  color: var(--accent);
-  font-weight: 500;
+.h-section, .m-heading { font-size: var(--text-4xl); line-height: 1.02; letter-spacing: -0.04em; }
+
+/* Second half of a heading: same black, lighter weight, so it reads as a follow-on without going grey */
+.dim { font-weight: 400; }
+
+.lede, .m-lede {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 52ch;
+  text-wrap: pretty;
 }
+
+.m-lede { margin-top: 1.25rem; }
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+
+/* Still used by the writing, case study and contact pages */
+.eyebrow,
+.section-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+
+.eyebrow { font-size: var(--text-xs); }
 
 /* ============================================================
-   Availability pulse
+   Buttons
+   ============================================================ */
+
+.cta-pair { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 52px;
+  padding: 0.75em 1.35em;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn svg { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+.btn .btn__arrow { transition: transform var(--transition); }
+.btn:hover .btn__arrow { transform: translateX(3px); }
+
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.btn--ghost,
+.btn--secondary { background: transparent; color: var(--ink); }
+.btn--ghost:hover,
+.btn--secondary:hover { background: var(--ink); color: var(--paper); }
+.btn--wa svg { color: #25d366; }
+.btn--ghost:hover.btn--wa svg { color: #25d366; }
+
+.band-ink .btn--primary { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
+.band-ink .btn--primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+.band-ink .btn--ghost { color: var(--on-ink); border-color: #4a4a46; }
+.band-ink .btn--ghost:hover { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
+
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ============================================================
+   Small parts
    ============================================================ */
 
 .pulse-dot {
+  display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -246,34 +284,19 @@ section + section {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4); }
-  50%       { opacity: 0.75; box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(24, 165, 80, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(24, 165, 80, 0); }
 }
-
-/* ============================================================
-   Tag pill
-   ============================================================ */
 
 .tag {
   display: inline-block;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-subtle);
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
+  color: var(--muted);
 }
 
-.tag--muted {
-  color: var(--text-muted);
-  background: var(--bg-subtle);
-}
-
-/* ============================================================
-   Visually-hidden utility (for accessible-but-invisible headings)
-   ============================================================ */
+.tag--muted { color: var(--faint); }
 
 .sr-only {
   position: absolute;
@@ -299,16 +322,57 @@ section + section {
   overflow: visible;
   clip: auto;
   white-space: normal;
-  background: var(--text);
-  color: var(--bg);
-  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
   font-size: var(--text-sm);
   font-weight: 600;
   z-index: 200;
 }
 
+/* Scroll reveal. Only hides things once JS is running, and moves them with transform only. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
 /* ============================================================
-   Reduced motion — respect OS-level preference
+   Marketing pages
+   ============================================================ */
+
+.marketing a:where(:not(.btn, [class])) {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.m-page { padding-block: clamp(2.5rem, 7vw, 5rem) var(--section-gap); }
+.m-page > .container > .m-lede { margin-bottom: 2.5rem; }
+
+/* Phones read centred. Forms and the FAQ rows opt back out where they're defined. */
+/* The homepage is centred at every size */
+.marketing { text-align: center; }
+.marketing .lede,
+.marketing .m-lede { margin-inline: auto; }
+.marketing .cta-pair { justify-content: center; }
+
+@media (max-width: 640px) {
+  .btn { white-space: normal; }
+}
+
+.placeholder {
+  border: 1px dashed var(--ink);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-sm);
+}
+
+/* ============================================================
+   Reduced motion
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -320,92 +384,8 @@ section + section {
   }
 
   html { scroll-behavior: auto; }
-
-  .pulse-dot { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; }
 }
 
-
-/* ============================================================
-   Services site: shared marketing styles
-   ============================================================ */
-
-:root { --accent-text: #6e1423; }
-@media (prefers-color-scheme: dark) {
-  :root { --accent-text: #e85066; }
-}
-
-/* 18px body on every marketing page, by raising the type tokens in this scope only,
-   so the /writing and case study pages keep their existing scale. */
-.marketing {
-  --text-base: 1.125rem;
-  --text-sm: 1rem;
-  --text-lg: 1.25rem;
-  --section-gap: clamp(3.5rem, 8vw, 6rem);
-  --container-max: 1080px;
-  font-size: var(--text-base);
-}
-
-.marketing .section-label { color: var(--text-muted); font-size: 0.8125rem; margin-bottom: 1rem; }
-
-.m-heading {
-  font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  text-wrap: balance;
-}
-
-.m-lede { color: var(--text-muted); max-width: 58ch; margin-top: 1rem; }
-
-.m-page { padding-block: clamp(2.5rem, 7vw, 5rem) var(--section-gap); }
-.m-page > .container > .m-lede { margin-bottom: 2.5rem; }
-
-:where(.marketing) a:not(.btn) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-
-.cta-pair { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0.65em 1.4em;
-  border-radius: 999px;
-  border: 2px solid var(--accent);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 650;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
-}
-.btn--primary { background: var(--accent); color: var(--accent-on); }
-.btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn--secondary { background: transparent; color: var(--accent-text); border-color: var(--accent-text); }
-.btn--secondary:hover { background: var(--accent-subtle); }
-/* WhatsApp's own green, so it's recognised at a glance. Dark text keeps it AA in both themes. */
-.btn--whatsapp { gap: 0.5em; background: #25d366; border-color: #25d366; color: #06281a; }
-.btn--whatsapp:hover { background: #1fbe5b; border-color: #1fbe5b; }
-.btn--whatsapp svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: currentColor; }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-/* Phones read centred. Forms, the FAQ rows and the privacy text opt back out where they're defined. */
-@media (max-width: 640px) {
-  .marketing { text-align: center; }
-  .marketing .m-lede { margin-inline: auto; }
-  .marketing .cta-pair { justify-content: center; }
-}
-
-/* Anything that still needs real content. Deliberately loud so it can't ship by accident. */
-.placeholder {
-  border: 2px dashed var(--accent-text);
-  border-radius: var(--radius-sm);
-  background: var(--accent-subtle);
-  color: var(--text);
-  padding: 0.75rem 1rem;
-  font-size: var(--text-sm);
-}
-.placeholder strong { color: var(--accent-text); letter-spacing: 0.04em; }
+.band-green .btn--primary { background: #fff; border-color: #fff; color: var(--accent); }
+.band-green .btn--primary:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
