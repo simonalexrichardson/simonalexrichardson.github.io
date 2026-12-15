@@ -1,16 +1,16 @@
 ---
-import { site, serviceAreaText, whatsappHref } from '../config/site';
+import { site, whatsappHref } from '../config/site';
 
 const year = new Date().getFullYear();
 const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
 ---
 
-<footer class="site-footer band-ink">
+<footer class="site-footer band-green">
   <div class="container">
     <div class="site-footer__grid">
       <div>
         <p class="site-footer__name">Simon Richardson</p>
-        <p class="site-footer__what">Websites for local businesses.<br />{site.location.town}, {site.location.county}. Working across {serviceAreaText}.</p>
+        <p class="site-footer__what">Websites for local businesses.<br />Based in {site.location.town}, {site.location.county}. Working with businesses anywhere.</p>
       </div>
       <ul role="list">
         <li class="mono site-footer__head">Contact</li>
@@ -71,9 +71,11 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
 
 <style>
   .site-footer__live { font-variant-numeric: tabular-nums; text-transform: none; }
+  /* Green band like the founding offer: white text, gold headings */
+  .site-footer { --on-ink: #fff; --on-ink-muted: #cfe0d6; --ink-line: #2f6149; }
   .site-footer__live b { color: var(--on-ink); font-weight: 500; }
 
-  .site-footer { padding-block: clamp(3rem, 7vw, 5rem) 0; color: var(--on-ink-muted); text-align: center; }
+  .site-footer { padding-block: clamp(3rem, 7vw, 5rem) 0; color: var(--on-ink-muted); }
 
   .site-footer__grid {
     display: grid;
@@ -82,7 +84,7 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
   }
 
   @media (min-width: 760px) {
-    .site-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .site-footer__grid { grid-template-columns: 2fr 1fr 1fr; }
   }
 
   .site-footer__name {
@@ -96,7 +98,7 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
   }
 
   ul { list-style: none; }
-  .site-footer__head { text-transform: uppercase; margin-bottom: 0.6rem; }
+  .site-footer__head { text-transform: uppercase; margin-bottom: 0.6rem; color: var(--gold); }
 
   .site-footer a {
     display: inline-block;
@@ -106,11 +108,12 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
     transition: color var(--transition);
   }
 
-  .site-footer a:hover { color: var(--on-ink-muted); }
+  .site-footer a:hover { color: var(--gold); }
+  .site-footer .pulse-dot { background: var(--gold); }
 
   .site-footer__base {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     gap: 0.5rem 2rem;
     flex-wrap: wrap;
     padding-block: 1.25rem;
@@ -121,6 +124,7 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
   .site-footer__base > span:last-child { display: inline-flex; align-items: center; gap: 0.6rem; }
 
   @media (max-width: 760px) {
-    .site-footer { padding-bottom: 58px; }
+    .site-footer { text-align: center; padding-bottom: 58px; }
+    .site-footer__base { justify-content: center; }
   }
 </style>

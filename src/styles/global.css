@@ -357,6 +357,9 @@ section { padding-block: var(--section-gap); }
 /* Phones read centred. Forms and the FAQ rows opt back out where they're defined. */
 /* The homepage is centred at every size */
 .marketing { text-align: center; }
+
+/* No single word left alone on the last line of a paragraph */
+.marketing p, .marketing dd, .marketing li, .marketing blockquote { text-wrap: pretty; }
 .marketing .lede,
 .marketing .m-lede { margin-inline: auto; }
 .marketing .cta-pair { justify-content: center; }

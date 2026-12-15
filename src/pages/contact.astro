@@ -20,6 +20,21 @@ import { site } from '../config/site';
       </p>
 
       <div class="contact">
+        <div class="contact__form">
+          <LeadForm
+            submitLabel="Send message"
+            successTitle="Thanks, that's with me."
+            successBody="You'll hear back from me by email the same day."
+            fields={[
+              { name: 'name', label: 'Your name', required: true, autocomplete: 'name' },
+              { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
+              { name: 'business', label: 'Business name', autocomplete: 'organization' },
+              { name: 'website', label: 'Current website', autocomplete: 'url', hint: "Add it and I'll tell you three things I'd fix, free. Don't have one? Leave it blank." },
+              { name: 'message', label: 'How can I help?', required: true, multiline: true },
+            ]}
+          />
+        </div>
+
         <aside class="contact__other" aria-label="Other ways to get in touch">
           <h2>Prefer WhatsApp?</h2>
           {site.whatsapp ? (
@@ -31,19 +46,6 @@ import { site } from '../config/site';
           <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
           {site.phone && <p><a href={`tel:${site.phone}`}>{`0${site.phone.slice(3, 7)} ${site.phone.slice(7)}`}</a></p>}
         </aside>
-
-        <LeadForm
-          submitLabel="Send message"
-          successTitle="Thanks, that's with me."
-          successBody="You'll hear back from me by email the same day."
-          fields={[
-            { name: 'name', label: 'Your name', required: true, autocomplete: 'name' },
-            { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
-            { name: 'business', label: 'Business name', autocomplete: 'organization' },
-            { name: 'website', label: 'Current website', autocomplete: 'url', hint: "Add it and I'll tell you three things I'd fix, free. Don't have one? Leave it blank." },
-            { name: 'message', label: 'How can I help?', required: true, multiline: true },
-          ]}
-        />
       </div>
     </div>
   </main>
@@ -51,14 +53,23 @@ import { site } from '../config/site';
 </BaseLayout>
 
 <style>
-  .contact { display: grid; gap: 2.5rem; }
+  /* Centred like the homepage: form in a box, other ways to reach me underneath */
+  .contact { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
 
-  @media (min-width: 860px) {
-    .contact { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 4rem; }
-    .contact__other { grid-column: 2; grid-row: 1; }
+  .contact__form {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    text-align: left;
   }
 
-  .contact__other h2 { font-size: var(--text-base); font-weight: 700; margin-bottom: 0.5rem; }
-  .contact__other h2:not(:first-child) { margin-top: 1.75rem; }
-  .contact__other p { overflow-wrap: anywhere; margin-bottom: 1rem; }
+  .contact__form :global(.lead) { max-width: none; }
+
+  .contact__other { display: grid; justify-items: center; gap: 0.5rem; }
+  .contact__other h2 { font-size: var(--text-base); font-weight: 700; }
+  .contact__other h2:not(:first-child) { margin-top: 1.25rem; }
+  .contact__other p { overflow-wrap: anywhere; }
 </style>

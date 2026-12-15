@@ -13,6 +13,12 @@ import { site } from '../config/site';
       <h1 class="m-heading">Privacy</h1>
       <p class="m-lede">The short version: the forms send your details to me so I can reply, and that's it.</p>
 
+      <h2>Who I am</h2>
+      <p>
+        This website belongs to {site.name}, a freelance web developer based in {site.location.town},
+        {site.location.county}. I'm the person responsible for anything you send through it.
+      </p>
+
       <h2>What the forms collect</h2>
       <p>
         Your name and email address, your business name and current website if you give them, and
@@ -22,8 +28,10 @@ import { site } from '../config/site';
 
       <h2>Why I collect it</h2>
       <p>
-        To reply to your enquiry or send you the site review you asked for. I don't add you to a
-        mailing list and I don't sell or share your details.
+        To reply to your enquiry or send you the site review you asked for. If you give me your website
+        address, I'll look at your site to do that. I don't add you to a mailing list and I don't sell
+        or share your details. The legal basis is that you asked me to get back to you, which UK data
+        protection law calls legitimate interests and steps before a contract.
       </p>
 
       <h2>Who handles it</h2>
@@ -48,6 +56,8 @@ import { site } from '../config/site';
         <a href={`mailto:${site.email}`}>{site.email}</a>. If you're unhappy with how I've handled your
         data, you can complain to the Information Commissioner's Office at ico.org.uk.
       </p>
+
+      <p class="privacy__updated">Last updated December 2026.</p>
     </div>
   </main>
   <Footer />
@@ -55,6 +65,8 @@ import { site } from '../config/site';
 
 <style>
   .privacy { max-width: 760px; text-align: left; }
+  .privacy .m-lede { margin-inline: 0; }
   h2 { font-size: var(--text-lg); font-weight: 700; margin-block: 2rem 0.35rem; }
   p:not(.m-lede) { color: var(--text-muted); }
+  .privacy__updated { margin-top: 2.5rem; font-size: var(--text-sm); }
 </style>

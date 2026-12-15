@@ -66,12 +66,17 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
 
     {founding.left > 0 && (
       <aside class="founding band-green" data-reveal aria-label="Founding offer">
-        <div>
-          <p class="mono founding__label">Founding offer &nbsp;/&nbsp; {founding.left} of {founding.places} places left</p>
-          <p class="founding__title">The first {founding.places} local businesses get {gbp(founding.monthlyOff)} off every month for the first year, or {gbp(founding.onceOff)} off if you pay once.</p>
-          <p class="founding__small">In return: an honest review, and I get to show your site in my work.</p>
+        <p class="mono founding__label">Founding offer</p>
+        <p class="founding__title"><span class="founding__gold">{gbp(founding.monthlyOff)} off</span> every month for your first year.</p>
+        <p class="founding__sub">Or {gbp(founding.onceOff)} off if you pay once. Only for the first {founding.places} local businesses.</p>
+        <div class="founding__places" aria-label={`${founding.left} of ${founding.places} places left`}>
+          <span class="founding__pips" aria-hidden="true">
+            {Array.from({ length: founding.places }, (_, i) => <span class:list={['pip', { 'pip--taken': i >= founding.left }]} />)}
+          </span>
+          <span class="mono">{founding.left} of {founding.places} places left</span>
         </div>
-        <a href="/#review" class="btn btn--primary">Claim a place</a>
+        <a href="/#review" class="btn founding__btn">Claim a place <span aria-hidden="true">&rarr;</span></a>
+        <p class="founding__small">In return: an honest review, and I get to show your site in my work.</p>
       </aside>
     )}
 
@@ -108,7 +113,10 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
     letter-spacing: -0.06em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    color: var(--accent);
   }
+
+  .plan__amount span { color: var(--ink); }
 
   .plan__amount span { font-size: 0.3em; letter-spacing: -0.02em; font-weight: 500; }
 
@@ -183,28 +191,39 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
 
   .founding {
     display: grid;
-    gap: 1.5rem 3rem;
-    align-items: center;
-    margin-top: 2rem;
-    padding: clamp(1.75rem, 4vw, 3rem);
     justify-items: center;
+    margin-top: 2rem;
+    padding: clamp(2.25rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
   }
 
-
-  .founding__label { text-transform: uppercase; color: var(--gold); display: flex; justify-content: center; align-items: center; gap: 0.6rem; }
+  .founding__label { text-transform: uppercase; color: var(--gold); letter-spacing: 0.08em; }
 
   .founding__title {
+    margin: 1rem auto 0;
+    max-width: 22ch;
     font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
     font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.12;
-    margin: 1rem auto 0.75rem;
-    max-width: 32ch;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
     text-wrap: balance;
   }
 
-  .founding__small { color: var(--on-ink-muted); }
+  .founding__gold { color: var(--gold); }
+
+  .founding__sub { margin: 0.9rem auto 0; color: #fff; font-size: 1.1rem; text-wrap: balance; }
+  /* One line on anything wider than a phone */
+  @media (min-width: 640px) { .founding__sub { white-space: nowrap; } }
+
+  .founding__places { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.75rem; color: var(--muted); text-transform: uppercase; }
+  .founding__pips { display: flex; gap: 5px; }
+  .pip { width: 12px; height: 12px; background: var(--gold); }
+  .pip--taken { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+
+  .founding__btn { margin-top: 1.5rem; background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .founding__btn:hover { background: #fff; border-color: #fff; color: var(--ink); }
+
+  .founding__small { margin: 1rem auto 0; color: var(--muted); font-size: 0.95rem; }
 
   .pricing__cta { margin-top: 2.5rem; }
 

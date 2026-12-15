@@ -25,7 +25,7 @@ const [lead, ...rest] = quotes;
       <p class="sec-head__label"><b>03</b> &nbsp;Clients</p>
       <h2 id="testimonial-heading" class="sr-only">What clients say</h2>
       <figure class="lead">
-        <blockquote><p>"{lead.body}"</p></blockquote>
+        <blockquote><p>{lead.body}</p></blockquote>
         <figcaption class="mono">{lead.name}, {lead.org}</figcaption>
       </figure>
     </div>
@@ -43,6 +43,18 @@ const [lead, ...rest] = quotes;
 </section>
 
 <style>
+  /* A big gold opening quote mark above the main quote */
+  .lead::before {
+    content: '\201C';
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 9vw, 7rem);
+    font-weight: 600;
+    line-height: 0.6;
+    height: 0.45em;
+    color: var(--gold);
+  }
+
   .lead blockquote {
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 3.6vw, 3.1rem);
