@@ -7,6 +7,11 @@ import { toString, type Html } from './html';
 import { field, isEmail, monthStart } from './util';
 import * as v from './views';
 
+// Columns for request lists: message count, and whether Simon wrote the latest message.
+const LIST_COLS = `r.*, (SELECT COUNT(*) FROM messages m WHERE m.request_id = r.id) AS messages,
+  (SELECT u.is_admin FROM messages m JOIN users u ON u.id = m.author_id
+    WHERE m.request_id = r.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_admin`;
+
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const FILE_TYPES = /^(image\/(png|jpeg|gif|webp|heic|heif)|application\/pdf|text\/plain|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
@@ -110,7 +115,7 @@ async function authenticate(c: Ctx): Promise<Response> {
 
 async function dashboard(c: Ctx, user: User): Promise<Response> {
   const [rows, used, allowance] = await Promise.all([
-    c.env.DB.prepare('SELECT * FROM requests WHERE client_id = ?1 ORDER BY status = \'done\', updated_at DESC')
+    c.env.DB.prepare(`SELECT ${LIST_COLS} FROM requests r WHERE r.client_id = ?1 ORDER BY r.status = 'done', r.updated_at DESC`)
       .bind(user.client_id).all<v.RequestRow>(),
     minutesUsed(c.env, user.client_id!),
     c.env.DB.prepare('SELECT care_minutes AS n FROM clients WHERE id = ?1').bind(user.client_id).first<number>('n'),
@@ -228,7 +233,7 @@ async function adminRequests(c: Ctx, user: User): Promise<Response> {
   const where = view === 'open' ? "WHERE r.status != 'done'" : view === 'done' ? "WHERE r.status = 'done'" : '';
   const [rows, counts] = await Promise.all([
     c.env.DB.prepare(
-      `SELECT r.*, c.business FROM requests r JOIN clients c ON c.id = r.client_id ${where}
+      `SELECT ${LIST_COLS}, c.business FROM requests r JOIN clients c ON c.id = r.client_id ${where}
         ORDER BY r.urgency = 'urgent' AND r.status != 'done' DESC, r.updated_at DESC LIMIT 200`,
     ).all<v.RequestRow>(),
     c.env.DB.prepare(
@@ -258,8 +263,8 @@ async function setStatus(c: Ctx, user: User, id: number): Promise<Response> {
 
 async function logTime(c: Ctx, id: number): Promise<Response> {
   const form = await c.req.formData();
-  const minutes = Math.round(Number(field(form, 'minutes', 4)));
-  if (!(minutes > 0 && minutes <= 600)) return redirect(`/requests/${id}`);
+  const minutes = Math.round(Number(field(form, 'minutes_other', 4) || field(form, 'minutes', 4)));
+  if (!(minutes > 0 && minutes <= 600)) return redirect(`/requests/${id}?flash=nominutes`);
   await c.env.DB.prepare('INSERT INTO time_entries (request_id, minutes, note, logged_at) VALUES (?1, ?2, ?3, ?4)')
     .bind(id, minutes, field(form, 'note', 200) || null, Date.now()).run();
   return redirect(`/requests/${id}?flash=time`);
@@ -287,7 +292,7 @@ async function adminClient(c: Ctx, user: User, id: number, error?: string): Prom
   if (!client) return page(v.notFoundPage(user), 404);
   const [people, rows] = await Promise.all([
     c.env.DB.prepare('SELECT id, name, email, last_seen FROM users WHERE client_id = ?1 ORDER BY name').bind(id).all<v.PersonRow>(),
-    c.env.DB.prepare('SELECT * FROM requests WHERE client_id = ?1 ORDER BY updated_at DESC').bind(id).all<v.RequestRow>(),
+    c.env.DB.prepare(`SELECT ${LIST_COLS} FROM requests r WHERE r.client_id = ?1 ORDER BY r.updated_at DESC`).bind(id).all<v.RequestRow>(),
   ]);
   return page(v.adminClientPage(user, client, people.results, rows.results, flashFrom(c.url), error), error ? 400 : 200);
 }
@@ -404,6 +409,7 @@ const FLASH: Record<string, string> = {
   client: 'Client added.',
   person: 'Person added.',
   saved: 'Saved.',
+  nominutes: 'Pick how many minutes first.',
 };
 const flashFrom = (url: URL) => FLASH[url.searchParams.get('flash') ?? ''];
 
@@ -415,7 +421,7 @@ function sameOrigin(req: Request, url: URL): boolean {
 }
 
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
