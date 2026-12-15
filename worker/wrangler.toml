@@ -8,7 +8,8 @@ routes = [
 ]
 
 [vars]
-TO_EMAIL = "simonalexrichardson@gmail.com"
+# TO_EMAIL (where enquiries are delivered) is a secret, so it is not in this public repo:
+#   npx wrangler secret put TO_EMAIL
 FROM_EMAIL = "simonrichardson.dev contact form <onboarding@resend.dev>"
 ALLOWED_ORIGIN = "https://simonrichardson.dev"
 # RESEND_API_BASE is optional and only used to point local tests at a stub.

@@ -66,7 +66,16 @@ export const site = {
 };
 
 const whatsappText = encodeURIComponent("Hi Simon, I've seen your website and I'd like a chat about mine.");
-export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${whatsappText}` : '/contact';
+const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${whatsappText}` : '/contact';
+const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
+
+/**
+ * Phone, email and WhatsApp link, base64 encoded and reversed. Only the browser unscrambles
+ * them (see Contact.astro and BaseLayout), so they never appear in the page source.
+ */
+export const scrambledContact = btoa(
+  JSON.stringify({ p: site.phone, pd: phoneDisplay, e: site.email, w: whatsappHref }),
+).split('').reverse().join('');
 export const serviceAreaText = site.serviceArea.join(' and ');
 
 /** "£1,234" */

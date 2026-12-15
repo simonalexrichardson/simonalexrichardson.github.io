@@ -1,8 +1,8 @@
 ---
-import { site, whatsappHref } from '../config/site';
+import { site } from '../config/site';
+import Contact from './Contact.astro';
 
 const year = new Date().getFullYear();
-const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
 ---
 
 <footer class="site-footer band-green">
@@ -14,9 +14,9 @@ const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice
       </div>
       <ul role="list">
         <li class="mono site-footer__head">Contact</li>
-        <li><a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        {phoneDisplay && <li><a href={`tel:${site.phone}`}>{phoneDisplay}</a></li>}
+        <li><Contact kind="whatsapp" /></li>
+        <li><Contact kind="email" text="{v}" /></li>
+        {site.phone && <li><Contact kind="phone" text="{v}" /></li>}
       </ul>
       <ul role="list">
         <li class="mono site-footer__head">Site</li>

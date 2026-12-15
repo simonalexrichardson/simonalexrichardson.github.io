@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
 import LeadForm from '../components/LeadForm.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { site } from '../config/site';
@@ -43,8 +44,8 @@ import { site } from '../config/site';
             <p class="placeholder"><strong>PLACEHOLDER:</strong> WhatsApp button appears once the number is in src/config/site.ts</p>
           )}
           <h2>Or email or ring me</h2>
-          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          {site.phone && <p><a href={`tel:${site.phone}`}>{`0${site.phone.slice(3, 7)} ${site.phone.slice(7)}`}</a></p>}
+          <p><Contact kind="email" text="{v}" /></p>
+          {site.phone && <p><Contact kind="phone" text="{v}" /></p>}
         </aside>
       </div>
     </div>

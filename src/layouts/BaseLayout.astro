@@ -11,7 +11,7 @@ import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-
 import Nav from '../components/Nav.astro';
 import BackToTop from '../components/BackToTop.astro';
 import StickyCta from '../components/StickyCta.astro';
-import { site, serviceAreaText } from '../config/site';
+import { site, serviceAreaText, scrambledContact } from '../config/site';
 
 interface Props {
   title?: string;
@@ -61,8 +61,6 @@ const seoJsonLd = {
       name: `${site.name} Web Design`,
       url: SITE_URL,
       image: ogImageURL.toString(),
-      email: site.email,
-      ...(site.phone ? { telephone: site.phone } : {}),
       description: `Bespoke websites for small businesses in ${serviceAreaText}, built and looked after by one person.`,
       address: { '@type': 'PostalAddress', addressLocality: site.location.town, addressRegion: site.location.county, addressCountry: site.location.country },
       areaServed: site.serviceArea.map((name) => ({ '@type': 'AdministrativeArea', name })),
@@ -176,6 +174,19 @@ const seoJsonLd = {
         }
       }, { rootMargin: '0px 0px -8% 0px' });
       items.forEach((el) => io.observe(el));
+    </script>
+    <!-- Fills in phone, email and WhatsApp links (see Contact.astro). Runs before the page is shown. -->
+    <script is:inline define:vars={{ c: scrambledContact }}>
+      try {
+        var d = JSON.parse(atob(c.split('').reverse().join('')));
+        var real = { phone: ['tel:' + d.p, d.pd], email: ['mailto:' + d.e, d.e], whatsapp: [d.w, ''] };
+        document.querySelectorAll('[data-contact]').forEach(function (a) {
+          var r = real[a.dataset.contact];
+          if (!r) return;
+          a.href = r[0];
+          if (a.dataset.text && r[1]) a.textContent = a.dataset.text.replace('{v}', r[1]);
+        });
+      } catch (e) {}
     </script>
   </body>
 </html>

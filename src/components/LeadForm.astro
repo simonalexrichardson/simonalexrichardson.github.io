@@ -1,4 +1,5 @@
 ---
+import Contact from './Contact.astro';
 import { site } from '../config/site';
 
 export interface Field {
@@ -24,8 +25,7 @@ const { fields, submitLabel, successTitle, successBody } = Astro.props;
 <div class="lead" data-lead-root>
   <noscript>
     <p class="lead__notice">
-      This form needs JavaScript. You can email me instead at
-      <a href={`mailto:${site.email}`}>{site.email}</a>.
+      This form needs JavaScript. Please turn it on, or email me: hello at simonrichardson dot dev.
     </p>
   </noscript>
 
@@ -61,8 +61,7 @@ const { fields, submitLabel, successTitle, successBody } = Astro.props;
     <p class="lead__small">I only use this to reply to you. <a href="/privacy">Privacy</a>.</p>
 
     <p class="lead__error" data-lead-error role="alert" hidden>
-      Sorry, that didn't send. Nothing's wrong at your end. Please try again, or email me at
-      <a href={`mailto:${site.email}`}>{site.email}</a>.
+      Sorry, that didn't send. Nothing's wrong at your end. Please try again, or <Contact kind="email" text="email me at {v}" />.
     </p>
   </form>
 

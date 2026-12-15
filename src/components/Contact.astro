@@ -1,0 +1,26 @@
+---
+// A phone, email or WhatsApp link that never has your details in the page source.
+// The real values are scrambled in BaseLayout and filled in as the page loads, so the bots
+// that harvest numbers and addresses from page source get nothing. Without JavaScript the
+// link goes to the contact form instead.
+//
+// `text` can include {v}, which becomes the number or address: text="Or call {v}".
+// Or pass your own content (an icon and a label) instead of text.
+
+interface Props {
+  kind: 'phone' | 'email' | 'whatsapp';
+  text?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { kind, text, class: className, ...attrs } = Astro.props;
+
+// Shown until the real value is filled in. The phone placeholder is the same length as
+// the number, so in the monospaced nav nothing moves when it swaps.
+const placeholder = { phone: 'Phone number', email: 'Email me', whatsapp: 'WhatsApp' }[kind];
+const fallback = text ? (text === '{v}' ? placeholder : text.replace('{v}', 'me')) : placeholder;
+const external = kind === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<a href="/contact" class={className} data-contact={kind} data-text={text} {...external} {...attrs}>{Astro.slots.has('default') ? <slot /> : fallback}</a>

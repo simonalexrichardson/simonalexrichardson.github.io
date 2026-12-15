@@ -1,8 +1,8 @@
 ---
 import LeadForm from '../LeadForm.astro';
 import WhatsAppButton from '../WhatsAppButton.astro';
+import Contact from '../Contact.astro';
 import { site } from '../../config/site';
-const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
 
 const next = [
   { title: 'You send it', body: 'Fill this in, or WhatsApp me. Two minutes, tops.' },
@@ -50,7 +50,7 @@ const next = [
       <div class="final__other" data-reveal>
         <p class="mono">Rather talk?</p>
         <WhatsAppButton />
-        {phoneDisplay && <a class="final__phone" href={`tel:${site.phone}`}>Or call {phoneDisplay}</a>}
+        {site.phone && <Contact kind="phone" text="Or call {v}" class="final__phone" />}
       </div>
     </div>
   </div>

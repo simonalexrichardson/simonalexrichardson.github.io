@@ -1,6 +1,6 @@
 ---
 import { site } from '../config/site';
-const phoneDisplay = site.phone ? `0${site.phone.slice(3, 7)} ${site.phone.slice(7)}` : '';
+import Contact from './Contact.astro';
 const links = [
   { href: '/#services', label: 'What I do' },
   { href: '/#work', label: 'Work' },
@@ -19,7 +19,7 @@ const links = [
       {links.map((l) => <a href={l.href} class="nav__link">{l.label}</a>)}
     </div>
     <div class="nav__right">
-      {phoneDisplay && <a href={`tel:${site.phone}`} class="nav__phone mono">{phoneDisplay}</a>}
+      {site.phone && <Contact kind="phone" text="{v}" class="nav__phone mono" />}
       <a href="/#review" class="nav__cta">Free website review</a>
       <button type="button" class="nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
         <span></span><span></span>
@@ -29,7 +29,7 @@ const links = [
   <div id="nav-menu" class="nav__menu" data-nav-menu hidden>
     {links.map((l, i) => <a href={l.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{l.label}</a>)}
     <a href="/#review" class="nav__menu-cta">Get a free website review</a>
-    {phoneDisplay && <a href={`tel:${site.phone}`} class="nav__menu-phone">Call {phoneDisplay}</a>}
+    {site.phone && <Contact kind="phone" text="Call {v}" class="nav__menu-phone" />}
   </div>
 </nav>
 

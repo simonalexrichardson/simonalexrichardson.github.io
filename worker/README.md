@@ -6,7 +6,7 @@ Cloudflare Worker that accepts POSTs from the `/contact` form on `simonrichardso
 
 ### 1. Resend
 
-1. Sign up at [resend.com](https://resend.com) using `simonalexrichardson@gmail.com`.
+1. Sign up at [resend.com](https://resend.com) using your personal email address.
 2. **API Keys → Create API Key** with **Sending access**. Copy the key — only shown once.
 
 The Worker sends `from: onboarding@resend.dev` (Resend's shared address that works without domain verification) to the account's own email, which Resend allows in this restricted form. If you ever want emails to come from `enquiries@simonrichardson.dev` instead, you'll need to add and verify the domain in Resend (a few `TXT` records into Cloudflare DNS) and update `FROM_EMAIL` in `wrangler.toml`.

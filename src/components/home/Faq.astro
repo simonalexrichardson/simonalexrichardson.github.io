@@ -1,5 +1,6 @@
 ---
-import { whatsappHref, site, gbp } from '../../config/site';
+import { site, gbp } from '../../config/site';
+import Contact from '../Contact.astro';
 const { plan, care, minimumMonths } = site.pricing;
 
 const faqs = [
@@ -33,7 +34,7 @@ const faqJsonLd = {
       <p class="sec-head__label"><b>07</b> &nbsp;Questions</p>
       <div>
         <h2 class="h-section">Questions people ask.</h2>
-        <p class="lede">Something else? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">Ask me on WhatsApp</a> and you'll get a straight answer.</p>
+        <p class="lede">Something else? <Contact kind="whatsapp">Ask me on WhatsApp</Contact> and you'll get a straight answer.</p>
       </div>
     </div>
     <div class="faq__list" data-reveal>

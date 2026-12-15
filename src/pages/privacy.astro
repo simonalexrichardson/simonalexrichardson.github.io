@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
 import { site } from '../config/site';
 ---
 
@@ -53,7 +54,7 @@ import { site } from '../config/site';
       <h2>Your rights</h2>
       <p>
         You can ask to see, correct or delete what I hold about you by emailing
-        <a href={`mailto:${site.email}`}>{site.email}</a>. If you're unhappy with how I've handled your
+        <Contact kind="email" text="{v}" />. If you're unhappy with how I've handled your
         data, you can complain to the Information Commissioner's Office at ico.org.uk.
       </p>
 

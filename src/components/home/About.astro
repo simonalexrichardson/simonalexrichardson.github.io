@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import drums from '../../assets/simon-drums.jpg';
-import { whatsappHref, site } from '../../config/site';
+import { site } from '../../config/site';
+import Contact from '../Contact.astro';
 ---
 
 <section id="about" class="about-section">
@@ -41,7 +42,7 @@ import { whatsappHref, site } from '../../config/site';
           person from the first chat to the small change you need two years later.
         </p>
         <p class="about__towns"><span class="mono">Where I work</span>Anywhere. It's all online, so I can build for you wherever you are. Most of my clients are local though, around {site.towns.slice(0, 4).join(', ')} and nearby, and most found me by word of mouth.</p>
-        <a href={whatsappHref} class="about__link" target="_blank" rel="noopener noreferrer">Say hello on WhatsApp <span aria-hidden="true">→</span></a>
+        <Contact kind="whatsapp" class="about__link">Say hello on WhatsApp <span aria-hidden="true">→</span></Contact>
       </div>
     </div>
   </div>
