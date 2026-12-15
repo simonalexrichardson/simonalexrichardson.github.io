@@ -31,6 +31,8 @@
     "PORTAL_URL": "https://portal.simonrichardson.dev",
     "SITE_URL": "https://simonrichardson.dev",
     "FROM_EMAIL": "portal@simonrichardson.dev",
+    // Replies go here, not to FROM_EMAIL: only hello@ is forwarded to Simon's inbox.
+    "REPLY_TO": "hello@simonrichardson.dev",
     "CARE_MINUTES": "30"
   }
   // ADMIN_EMAIL (the address you sign in with as admin) is a secret, so it isn't in the repo:

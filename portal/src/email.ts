@@ -33,6 +33,7 @@ export async function flush(env: Env, ids?: number[]): Promise<void> {
       await env.EMAIL.send({
         to: row.to_email,
         from: { email: env.FROM_EMAIL, name: 'Simon Richardson' },
+        replyTo: { email: env.REPLY_TO, name: 'Simon Richardson' },
         subject: row.subject,
         text: row.text,
         html: row.html,
