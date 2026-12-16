@@ -426,8 +426,8 @@ ${clients.length ? html`<ul class="list" role="list">${clients.map((c) => html`
     <div class="field"><label for="website">Website${optional()}</label><input id="website" name="website" maxlength="200" placeholder="example.co.uk" inputmode="url"></div>
     <div class="field"><label for="name">Their name</label><input id="name" name="name" required maxlength="80" autocomplete="off"></div>
     <div class="field"><label for="email">Their email</label><input id="email" name="email" type="email" required maxlength="320" autocomplete="off"></div>
-    <div class="field"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="30" required inputmode="numeric"></div>
     <label class="check"><input type="checkbox" name="unlimited"><span>Unlimited care time</span></label>
+    <div class="field field--care"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="30" required inputmode="numeric"></div>
     <label class="check"><input type="checkbox" name="invite" checked><span>Email them an invite</span></label>
     <button class="btn btn--block" type="submit">Add client ${icon('arrow-right')}</button>
   </form>
@@ -464,8 +464,8 @@ ${careCard(c.used, c.care_minutes)}
   <details class="panel">
     <summary>${icon('settings-2')}<span>Settings</span>${icon('chevron-right', 'chev')}</summary>
     <form class="panel__body form" method="post" action="/admin/clients/${c.id}">
-      <div class="field"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="${isUnlimited(c.care_minutes) ? 30 : c.care_minutes}" required inputmode="numeric"></div>
       <label class="check"><input type="checkbox" name="unlimited"${isUnlimited(c.care_minutes) ? html` checked` : ''}><span>Unlimited care time</span></label>
+      <div class="field field--care"><label for="care">Care minutes a month</label><input id="care" name="care_minutes" type="number" min="0" max="600" value="${isUnlimited(c.care_minutes) ? 30 : c.care_minutes}" required inputmode="numeric"></div>
       <div class="field"><label for="website">Website</label><input id="website" name="website" maxlength="200" value="${c.website ?? ''}" inputmode="url"></div>
       <button class="btn btn--ghost btn--block" type="submit">Save</button>
     </form>

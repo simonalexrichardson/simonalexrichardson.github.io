@@ -170,6 +170,8 @@ input::placeholder, textarea::placeholder { color: #9a9993; }
 input[type=number] { -moz-appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .check { display: flex; align-items: center; gap: 0.7rem; font-weight: 500; cursor: pointer; min-height: 44px; }
+/* Unlimited care: hide the minutes box while the box above is ticked */
+.form:has(input[name="unlimited"]:checked) .field--care { display: none; }
 input[type=checkbox] { accent-color: var(--green); width: 20px; height: 20px; margin: 0; }
 .error { margin: 0; background: var(--gold-soft); border-left: 3px solid var(--gold); padding: 0.8rem 1rem; font-weight: 500; animation: shake 0.4s var(--ease); }
 @keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
