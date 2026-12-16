@@ -59,6 +59,7 @@ export function page(opts: {
       <a href="/admin/clients"${cur('clients')}>${icon('users')}<span>Clients</span></a>`
         : html`<a href="/"${cur('requests')}>${icon('list-checks')}<span>Requests</span></a>
       <a class="tabbar__new" href="/requests/new"${cur('new')}>${icon('plus')}<span>New request</span></a>`}
+      <a class="tabbar__site" href="https://simonrichardson.dev">${icon('globe')}<span>Website</span></a>
       <form method="post" action="/logout"><button type="submit">${icon('log-out')}<span>Sign out</span></button></form>
     </nav>`
     : '';

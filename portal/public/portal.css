@@ -111,8 +111,11 @@ legend { padding: 0; }
 .tabbar__new .i { width: 2.75rem; height: 2.75rem; padding: 0.7rem; margin-top: -1.4rem; background: var(--green); color: #fff; box-shadow: 3px 3px 0 var(--gold); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
 .tabbar__new:active .i { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--gold); }
 .tabbar a.tabbar__new::before { display: none; }
-.has-tabbar main { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 2rem); }
-.has-tabbar .foot { display: none; }
+.has-tabbar main { padding-bottom: 2rem; }
+/* Phones: the footer (with the link back to the main site) sits just above the tab bar. */
+.has-tabbar .foot__inner { padding-bottom: calc(1.1rem + var(--tabbar) + var(--safe-b)); }
+/* The "Website" link only shows in the desktop header; on phones it's in the footer. */
+.tabbar a.tabbar__site { display: none; }
 
 /* ── Page head ─────────────────────────────────────── */
 .head { text-align: center; margin-bottom: 1.5rem; display: grid; justify-items: center; gap: 0.6rem; }
@@ -491,7 +494,8 @@ main > :nth-child(n+5) { animation-delay: 0.16s; }
   .bar { position: sticky; top: 0; z-index: 20; }
   main { padding-block: 3rem 4.5rem; }
   .has-tabbar main { padding-bottom: 4.5rem; }
-  .has-tabbar .foot { display: block; }
+  .has-tabbar .foot__inner { padding-bottom: calc(1.1rem + var(--safe-b)); }
+  .tabbar a.tabbar__site { display: flex; color: rgba(255, 255, 255, 0.6); }
 
   /* The tab bar moves up into the header. */
   .tabbar {
