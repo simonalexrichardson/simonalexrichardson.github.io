@@ -1,0 +1,291 @@
+---
+/**
+ * A phone-first website for a driving school. Used for the example on /driving-instructors
+ * (made-up details) and for mockups to show instructors (their own details, never published).
+ * Everything an instructor would change comes in as props.
+ */
+interface Price { label: string; price: string; note?: string }
+interface PriceGroup { title: string; note?: string; items: Price[] }
+interface Review { text: string; who: string; when?: string }
+
+interface Props {
+  name: string;
+  /** Short name used in sentences, e.g. "Costa" */
+  short: string;
+  logo?: string;
+  phone: string;
+  /** Digits with country code, e.g. 447700900000 */
+  whatsapp: string;
+  eyebrow: string;
+  title: string;
+  sub: string;
+  status?: string;
+  proof: string[];
+  prices: PriceGroup[];
+  pricesNote?: string;
+  /** Ask manual or automatic in the form */
+  askTransmission?: boolean;
+  areas: string[];
+  reviews?: Review[];
+  reviewSummary?: string;
+  about: { title: string; text: string[]; photo?: string; initials?: string };
+  replyNote: string;
+  /** Brand colours: the main colour, the dark hero and a pale tint */
+  colors?: { brand: string; dark: string; tint: string };
+  /** Marks the page as an example and stops the form sending */
+  example?: boolean;
+}
+
+const p = Astro.props;
+const tel = `tel:${p.phone.replace(/\s+/g, '')}`;
+const wa = `https://wa.me/${p.whatsapp}`;
+const theme = p.colors ? `--brand:${p.colors.brand};--dark:${p.colors.dark};--tint:${p.colors.tint}` : undefined;
+---
+
+<div class="ds" style={theme}>
+  {p.example && <p class="ds-flag">Example website. The name, prices and phone number are made up.</p>}
+
+  <header class="ds-bar">
+    <a class="ds-brand" href="#top">
+      {p.logo ? <img src={p.logo} alt="" width="40" height="40" /> : <span class="ds-plate" aria-hidden="true">L</span>}
+      <span>{p.name}</span>
+    </a>
+    <a class="ds-call" href={tel}>Call</a>
+  </header>
+
+  <main id="top">
+    <section class="ds-hero">
+      <p class="ds-eyebrow">{p.eyebrow}</p>
+      <h1>{p.title}</h1>
+      <p class="ds-sub">{p.sub}</p>
+      {p.status && <p class="ds-status"><span aria-hidden="true"></span>{p.status}</p>}
+      <div class="ds-ctas">
+        <a class="ds-btn" href="#book">Ask about lessons</a>
+        <a class="ds-btn ds-btn--wa" href={wa}>WhatsApp {p.short}</a>
+      </div>
+      <ul class="ds-proof" role="list">{p.proof.map((x) => <li>{x}</li>)}</ul>
+    </section>
+
+    <section class="ds-sec" id="prices">
+      <h2>Prices</h2>
+      <div class="ds-groups">
+        {p.prices.map((g) => (
+          <div class="ds-group">
+            <h3>{g.title}{g.note && <small>{g.note}</small>}</h3>
+            <ul role="list">
+              {g.items.map((i) => (
+                <li><span>{i.label}{i.note && <small>{i.note}</small>}</span><b>{i.price}</b></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {p.pricesNote && <p class="ds-note">{p.pricesNote}</p>}
+    </section>
+
+    <section class="ds-sec ds-book" id="book">
+      <h2>Ask about lessons</h2>
+      <p class="ds-lede">A few quick questions, so {p.short} can get back to you with times that work.</p>
+      <form class="ds-form" data-example={p.example ? '' : undefined}>
+        <label>Your name<input name="name" autocomplete="name" required /></label>
+        <label>Mobile<input name="phone" type="tel" autocomplete="tel" required /></label>
+        <label>Where should lessons start?
+          <select name="area">
+            {p.areas.map((a) => <option>{a}</option>)}
+            <option>Somewhere else</option>
+          </select>
+        </label>
+        {p.askTransmission && (
+          <fieldset><legend>Manual or automatic?</legend>
+            <div class="ds-chips"><label><input type="radio" name="gearbox" checked /> Manual</label><label><input type="radio" name="gearbox" /> Automatic</label><label><input type="radio" name="gearbox" /> Not sure</label></div>
+          </fieldset>
+        )}
+        <fieldset><legend>Theory test</legend>
+          <div class="ds-chips"><label><input type="radio" name="theory" checked /> Not yet</label><label><input type="radio" name="theory" /> Booked</label><label><input type="radio" name="theory" /> Passed</label></div>
+        </fieldset>
+        <fieldset><legend>When are you free?</legend>
+          <div class="ds-chips"><label><input type="checkbox" /> Early mornings</label><label><input type="checkbox" /> Daytime</label><label><input type="checkbox" /> After school</label><label><input type="checkbox" /> Saturdays</label></div>
+        </fieldset>
+        <button class="ds-btn" type="submit">Send to {p.short}</button>
+        <p class="ds-reply">{p.replyNote}</p>
+        <p class="ds-sent" hidden role="status"></p>
+      </form>
+    </section>
+
+    {(p.reviews?.length || p.reviewSummary) && (
+      <section class="ds-sec">
+        <h2>What pupils say</h2>
+        {p.reviewSummary && <p class="ds-stars"><span aria-hidden="true">★★★★★</span> {p.reviewSummary}</p>}
+        {p.reviews && (
+          <div class="ds-reviews">
+            {p.reviews.map((r) => (
+              <figure><blockquote>{r.text}</blockquote><figcaption>{r.who}{r.when && <span>{r.when}</span>}</figcaption></figure>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
+
+    <section class="ds-sec ds-about">
+      {p.about.photo ? <img src={p.about.photo} alt="" width="96" height="96" /> : <span class="ds-face" aria-hidden="true">{p.about.initials}</span>}
+      <div>
+        <h2>{p.about.title}</h2>
+        {p.about.text.map((t) => <p>{t}</p>)}
+      </div>
+    </section>
+
+    <section class="ds-sec">
+      <h2>Where we teach</h2>
+      <ul class="ds-areas" role="list">{p.areas.map((a) => <li>{a}</li>)}</ul>
+    </section>
+  </main>
+
+  <footer class="ds-foot">
+    <p><b>{p.name}</b></p>
+    <p><a href={tel}>{p.phone}</a></p>
+  </footer>
+
+  <nav class="ds-dock" aria-label="Get in touch">
+    <a href={tel}>Call</a>
+    <a href={wa}>WhatsApp</a>
+    <a href="#book" class="ds-dock__main">Book</a>
+  </nav>
+</div>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('.ds-form')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const out = form.querySelector<HTMLElement>('.ds-sent')!;
+      out.textContent = form.hasAttribute('data-example')
+        ? "This is only an example, so nothing was sent. On a real site this goes straight to the instructor's phone."
+        : 'Thanks, that has been sent.';
+      out.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .ds {
+    --brand: #1b4332;
+    --brand-ink: #ffffff;
+    --dark: #0f2a1f;
+    --tint: #eef4f0;
+    --line: #dfe5e1;
+    --ink: #111311;
+    --muted: #4a4f4b;
+    --plate: #d7262b;
+    font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.5;
+    padding-bottom: 76px;
+    min-height: 100vh;
+  }
+  .ds :where(h1, h2, h3, p, ul, figure, blockquote, fieldset) { margin: 0; padding: 0; }
+  .ds :where(ul) { list-style: none; }
+  .ds-brand, .ds-dock a, .ds-foot a { color: inherit; }
+  .ds a { text-decoration: none; }
+
+  .ds-flag { background: #fff6dc; color: #5c4710; font-size: 0.8rem; text-align: center; padding: 0.45rem 1rem; }
+
+  .ds-bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.7rem 1.1rem; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .ds-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: -0.02em; font-size: 1.05rem; }
+  .ds-brand img { width: 40px; height: 40px; object-fit: contain; }
+  .ds-plate {
+    display: grid; place-items: center; width: 36px; height: 36px;
+    background: #fff; border: 2px solid var(--ink); border-radius: 6px;
+    color: var(--plate); font-weight: 900; font-size: 1.35rem; line-height: 1;
+  }
+  .ds-call { background: var(--brand); color: var(--brand-ink); font-weight: 700; padding: 0.5rem 1.1rem; border-radius: 999px; font-size: 0.95rem; }
+
+  .ds-hero { background: var(--dark); color: #fff; padding: 2.25rem 1.25rem 2rem; text-align: center; }
+  .ds-eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  .ds-hero h1 { margin-top: 0.6rem; font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; letter-spacing: -0.045em; font-weight: 800; text-wrap: balance; }
+  .ds-sub { margin: 0.9rem auto 0; max-width: 32ch; font-size: 1.05rem; opacity: 0.92; text-wrap: pretty; }
+  .ds-status { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.1rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgba(255,255,255,0.1); font-size: 0.9rem; font-weight: 600; }
+  .ds-status span { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.25); }
+  .ds-ctas { display: grid; gap: 0.6rem; margin: 1.4rem auto 0; max-width: 340px; }
+  .ds-btn {
+    display: block; width: 100%; border: 0; cursor: pointer; text-align: center;
+    background: var(--brand); color: var(--brand-ink); font: inherit; font-weight: 700; font-size: 1.05rem;
+    padding: 0.95rem 1rem; border-radius: 12px;
+  }
+  .ds-hero .ds-btn:not(.ds-btn--wa) { background: #fff; color: var(--dark); }
+  .ds-btn--wa { background: #1f8f4e; color: #fff; }
+  .ds-proof { display: grid; justify-content: center; gap: 0.3rem; margin-top: 1.5rem; font-size: 0.85rem; opacity: 0.85; }
+  .ds-proof li::before { content: '✓ '; font-weight: 800; }
+
+  .ds-sec { padding: 2.25rem 1.25rem; border-bottom: 1px solid var(--line); max-width: 640px; margin-inline: auto; }
+  .ds-sec h2 { font-size: 1.6rem; letter-spacing: -0.035em; line-height: 1.1; font-weight: 800; text-align: center; }
+  .ds-lede { margin: 0.5rem auto 0; text-align: center; color: var(--muted); max-width: 34ch; }
+
+  .ds-groups { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  .ds-group { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .ds-group h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: var(--tint); padding: 0.7rem 1rem; font-size: 1rem; }
+  .ds-group h3 small { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+  .ds-group li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-top: 1px solid var(--line); }
+  .ds-group li span small { display: block; color: var(--muted); font-size: 0.82rem; }
+  .ds-group li b { font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; }
+  .ds-note { margin-top: 0.9rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+  .ds-book { background: var(--tint); max-width: none; }
+  .ds-form { display: grid; gap: 1rem; margin: 1.25rem auto 0; max-width: 480px; }
+  .ds-form > label, .ds-form legend { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.95rem; }
+  .ds-form input:not([type=radio], [type=checkbox]), .ds-form select {
+    font: inherit; font-weight: 400; padding: 0.75rem 0.85rem; border: 1px solid #b9c4bd; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box;
+  }
+  .ds-form fieldset { border: 0; }
+  .ds-form legend { margin-bottom: 0.45rem; }
+  .ds-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .ds-chips label {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem;
+    border: 1px solid #b9c4bd; border-radius: 999px; background: #fff; font-size: 0.92rem; cursor: pointer;
+  }
+  .ds-chips label:has(:checked) { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .ds-chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .ds-chips label:has(:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .ds-reply { font-size: 0.88rem; color: var(--muted); text-align: center; text-wrap: pretty; }
+  .ds-sent { font-weight: 600; text-align: center; background: #fff; border-radius: 10px; padding: 0.75rem; }
+
+  .ds-stars { margin-top: 0.6rem; text-align: center; font-weight: 600; }
+  .ds-stars span { color: #e0a200; letter-spacing: 0.1em; }
+  .ds-reviews { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+  .ds-reviews figure { border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+  .ds-reviews blockquote { font-size: 0.98rem; }
+  .ds-reviews figcaption { margin-top: 0.6rem; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 1rem; }
+  .ds-reviews figcaption span { font-weight: 400; color: var(--muted); }
+
+  .ds-about { display: grid; gap: 1rem; justify-items: center; text-align: center; }
+  .ds-about img, .ds-face { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+  .ds-face { display: grid; place-items: center; background: var(--tint); color: var(--brand); font-weight: 800; font-size: 1.6rem; }
+  .ds-about p { margin-top: 0.6rem; color: var(--muted); text-wrap: pretty; }
+
+  .ds-areas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin-top: 1.1rem; }
+  .ds-areas li { padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--tint); font-size: 0.92rem; font-weight: 600; }
+
+  .ds-foot { text-align: center; padding: 2rem 1.25rem; color: var(--muted); font-size: 0.95rem; }
+  .ds-foot b { color: var(--ink); }
+
+  .ds-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line);
+  }
+  .ds-dock a { display: grid; place-items: center; padding: 0.7rem 0.5rem; border-radius: 10px; font-weight: 700; border: 1px solid var(--line); }
+  .ds-dock .ds-dock__main { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+
+  @media (min-width: 760px) {
+    .ds { padding-bottom: 0; }
+    .ds-dock { display: none; }
+    .ds-hero { padding: 4rem 2rem 3.5rem; }
+    .ds-ctas { grid-template-columns: 1fr 1fr; max-width: 460px; }
+    .ds-proof { display: flex; gap: 0.4rem 1.25rem; }
+    .ds-groups { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .ds-reviews { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  }
+</style>

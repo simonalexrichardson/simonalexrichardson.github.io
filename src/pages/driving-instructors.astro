@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import CtaPair from '../components/CtaPair.astro';
+import Icon from '../components/Icon.astro';
+import { site, gbp } from '../config/site';
+const { plan, care, minimumMonths } = site.pricing;
+
+const needs = [
+  { icon: 'Phone', title: 'Call, text or WhatsApp in one tap', body: 'At the top of every page and along the bottom of the screen, so nobody has to copy your number out.' },
+  { icon: 'PoundSterling', title: 'Prices up front', body: 'Hourly, block bookings and test day, laid out so they can compare without ringing round.' },
+  { icon: 'MapPin', title: 'Where you teach', body: "The towns you cover and where you'll pick them up: home, school, college or work." },
+  { icon: 'CarFront', title: 'Manual or automatic, and who teaches', body: 'A photo and a few honest lines about you. They are choosing who to spend hours in a car with.' },
+  { icon: 'Star', title: 'Your reviews and passes', body: 'The reviews you already have, front and centre, with your first time passes if you share them.' },
+  { icon: 'ClipboardList', title: 'A short form that asks your questions', body: "Theory test, where they live, when they're free. You get everything you need in one message." },
+] as const;
+
+const faqs = [
+  { q: "I'm with a franchise. Can I still have my own site?", a: "Usually, yes. Lots of instructors on a franchise have their own site as well. It's worth checking your agreement first, and I'm happy to look at it with you." },
+  { q: 'I get most pupils from word of mouth. Do I need a site?', a: "Word of mouth is the best kind. But when someone hears your name, the first thing they do is look you up on their phone. If what they find is out of date or hard to use, some of them go with the next name on the list." },
+  { q: 'Can I show when I have space for new pupils?', a: `Yes. A line near the top like "Taking new pupils from March" or "Fully booked until June". On care, you send me a message from your phone and I change it, usually the same day. Up to 30 minutes of changes a month are included.` },
+  { q: 'Can pupils book and pay online?', a: "It's possible, but most instructors don't need it: you know which slots work and who fits where. The enquiry form is usually enough. If you do want online booking, that's a bigger job and I'll give you a fixed price for it." },
+  { q: 'Can I keep my web address?', a: "Yes. I point it at the new site when it's ready, so your address, your Google listing and the links people already have all keep working." },
+];
+---
+
+<BaseLayout
+  title="Websites for driving instructors in Hertfordshire · Simon Richardson"
+  description={`Phone-first websites for driving instructors around ${site.location.town}. Prices, areas and an enquiry form that asks your questions, so call-backs take a minute. ${gbp(plan.monthly)} a month or ${gbp(plan.once)} once.`}
+>
+  <main id="main" class="marketing">
+    <section class="di-hero">
+      <div class="container di-hero__grid">
+        <div class="di-hero__text">
+          <p class="section-label">For driving instructors</p>
+          <h1 class="m-heading">You can't answer the phone mid-lesson. <span class="dim">Your website can.</span></h1>
+          <p class="m-lede">
+            Pupils look you up on their phones, usually while you're teaching. A good site answers their
+            questions and takes down what you need to know, so your evening call-backs take a minute each.
+          </p>
+          <div class="di-hero__cta"><CtaPair /></div>
+        </div>
+
+        <figure class="di-phone" aria-label="An example driving school website">
+          <div class="di-phone__screen">
+            <iframe src="/examples/driving-school" title="Example driving school website" loading="lazy"></iframe>
+          </div>
+          <figcaption class="mono">An example. Scroll it, or <a href="/examples/driving-school">open it full size</a>.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="di-sec">
+      <div class="container">
+        <div class="sec-head" data-reveal>
+          <p class="sec-head__label"><b>01</b> &nbsp;What pupils look for</p>
+          <div><h2 class="h-section">Six things, on a phone, in seconds.</h2></div>
+        </div>
+        <ol class="di-needs" role="list">
+          {needs.map((n, i) => (
+            <li data-reveal style={`--d:${i % 3}`}>
+              <span class="di-needs__icon"><Icon name={n.icon} size={26} /></span>
+              <h3>{n.title}</h3>
+              <p>{n.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="di-day band-green">
+      <div class="container di-day__inner" data-reveal>
+        <p class="mono di-day__label">Built around your day</p>
+        <p class="di-day__quote">With a pupil at the wheel, your phone stays in your pocket.</p>
+        <p class="di-day__body">
+          So the site does the first conversation for you. The form asks what you'd ask on the phone:
+          theory test, area, when they're free. By the evening you know who fits where, and your first
+          call back can be a booking instead of twenty questions.
+        </p>
+      </div>
+    </section>
+
+    <section class="di-sec">
+      <div class="container">
+        <div class="sec-head" data-reveal>
+          <p class="sec-head__label"><b>02</b> &nbsp;Price</p>
+          <div>
+            <h2 class="h-section">Same price as everyone. <span class="dim">No instructor mark-up.</span></h2>
+            <p class="lede">
+              {gbp(plan.monthly)} a month with nothing upfront, hosting and care included ({minimumMonths}&#8209;month minimum).
+              Or {gbp(plan.once)} once, paid when it's live and you're happy, with care at {gbp(care.monthly)} a month if you want it.
+            </p>
+          </div>
+        </div>
+        <p class="di-more" data-reveal><a href="/#pricing">See everything that's included &rarr;</a></p>
+      </div>
+    </section>
+
+    <section class="di-sec di-faq">
+      <div class="container">
+        <div class="sec-head" data-reveal>
+          <p class="sec-head__label"><b>03</b> &nbsp;Questions</p>
+          <div><h2 class="h-section">Questions instructors ask.</h2></div>
+        </div>
+        <div class="di-faq__list" data-reveal>
+          {faqs.map((f, i) => (
+            <details>
+              <summary><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{f.q}</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="di-end">
+      <div class="container" data-reveal>
+        <h2 class="h-section">Got a site already?</h2>
+        <p class="lede">Send me the link and I'll tell you three things I'd change, free. If it's fine as it is, I'll say so.</p>
+        <div class="di-end__cta"><CtaPair /></div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .di-hero { padding-block: clamp(2.5rem, 7vw, 5rem) var(--section-gap); }
+  .di-hero__grid { display: grid; gap: 3rem; justify-items: center; }
+  .di-hero__cta { margin-top: 2rem; }
+  .di-hero__text .m-lede { max-width: 40rem; }
+
+  .di-phone { width: min(340px, 100%); margin: 0; }
+  .di-phone__screen {
+    aspect-ratio: 9 / 18.5;
+    border: 10px solid var(--ink);
+    border-radius: 34px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 8px 8px 0 var(--gold);
+  }
+  .di-phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .di-phone figcaption { margin-top: 1rem; font-size: var(--text-xs); color: var(--muted); }
+  .di-phone figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (min-width: 980px) {
+    .di-hero__grid { grid-template-columns: minmax(0, 1fr) 340px; align-items: center; justify-items: start; gap: 4rem; }
+    .di-hero__text { text-align: left; }
+    .di-hero__text .m-lede { margin-inline: 0; }
+    .di-hero__cta :global(.cta-pair) { justify-content: flex-start; }
+  }
+
+  .di-sec { padding-block: var(--section-gap); }
+
+  .di-needs { list-style: none; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 2.5rem; }
+  @media (min-width: 700px) { .di-needs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1040px) { .di-needs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .di-needs li { background: var(--paper); padding: clamp(1.5rem, 3vw, 2.25rem); display: grid; justify-items: center; gap: 0.6rem; align-content: start; }
+  .di-needs__icon { display: grid; place-items: center; width: 52px; height: 52px; background: var(--accent-soft); color: var(--accent); }
+  .di-needs h3 { font-family: var(--font-display); font-size: var(--text-xl); letter-spacing: -0.03em; line-height: 1.15; margin-top: 0.4rem; text-wrap: balance; }
+  .di-needs p { color: var(--muted); max-width: 34ch; }
+
+  .di-day { padding-block: var(--section-gap); }
+  .di-day__inner { max-width: 860px; display: grid; gap: 1.25rem; justify-items: center; }
+  .di-day__label { color: var(--gold); text-transform: uppercase; font-size: var(--text-xs); }
+  .di-day__quote { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.5rem); letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
+  .di-day__body { color: var(--on-ink-muted); max-width: 52ch; }
+
+  .di-more { margin-top: 1.5rem; }
+  .di-more a { font-weight: 600; color: var(--accent); }
+
+  .di-faq__list { border-top: 1px solid var(--ink); max-width: 860px; margin: 2.5rem auto 0; }
+  .di-faq details { text-align: left; border-bottom: 1px solid var(--line); }
+  .di-faq summary {
+    display: grid; grid-template-columns: 3rem 1fr; align-items: center;
+    padding: 1.15rem 0; cursor: pointer; list-style: none; font-weight: 600; font-size: var(--text-lg); letter-spacing: -0.01em;
+  }
+  .di-faq summary::-webkit-details-marker { display: none; }
+  .di-faq summary .mono { color: var(--faint); font-size: var(--text-xs); font-weight: 400; }
+  .di-faq details p { padding: 0 0 1.25rem 3rem; color: var(--muted); max-width: 66ch; }
+
+  .di-end { padding-block: var(--section-gap); border-top: 1px solid var(--line); }
+  .di-end .lede { margin-top: 1rem; }
+  .di-end__cta { margin-top: 2rem; }
+</style>

@@ -1,0 +1,56 @@
+---
+import '@fontsource-variable/inter/index.css';
+import DrivingSchoolSite from '../../components/demo/DrivingSchoolSite.astro';
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Example driving school website · Simon Richardson</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:global>
+      html, body { margin: 0; }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+    </style>
+  </head>
+  <body>
+    <DrivingSchoolSite
+      example
+      name="Your Driving School"
+      short="your instructor"
+      phone="07700 900000"
+      whatsapp="447700900000"
+      eyebrow="Manual and automatic · Hitchin"
+      title="Calm, patient driving lessons."
+      sub="One-to-one lessons around Hitchin, Letchworth and Stevenage. Picked up from home, school or work."
+      status="Taking new pupils from January"
+      proof={['DVSA approved instructor', 'Manual and automatic', 'Pick up from home, school or work']}
+      prices={[
+        { title: 'Lessons', items: [
+          { label: '1 hour', price: '£44' },
+          { label: '2 hours', price: '£86' },
+          { label: '10 hour block', price: '£420', note: 'Paid in advance, saves £20' },
+        ] },
+        { title: 'Test day', items: [
+          { label: 'Car for your test', price: '£120', note: 'Warm-up lesson, the test, and a lift home' },
+        ] },
+      ]}
+      pricesNote="Example prices. Yours go here, and you can change them whenever you like."
+      askTransmission
+      areas={['Hitchin', 'Letchworth', 'Baldock', 'Stevenage', 'Stotfold']}
+      about={{
+        title: 'About your instructor',
+        initials: 'YN',
+        text: [
+          "A few lines about you: how long you've been teaching, what you're like in the car, and why pupils recommend you.",
+          "Pupils are choosing who they'll spend hours in a car with, so this part matters more than people think.",
+        ],
+      }}
+      replyNote="I'm teaching during the day, so I won't pick up mid-lesson. I go through messages every evening and reply then."
+    />
+  </body>
+</html>
