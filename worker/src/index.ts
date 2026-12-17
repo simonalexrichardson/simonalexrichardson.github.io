@@ -1,3 +1,5 @@
+import { looksLikePitch } from './pitch';
+
 export interface Env {
   RESEND_API_KEY: string;
   TO_EMAIL: string;
@@ -5,6 +7,8 @@ export interface Env {
   ALLOWED_ORIGIN: string;
   /** Only set when testing locally against a stub. */
   RESEND_API_BASE?: string;
+  /** Cloudflare Turnstile secret. Until it's set, the form works without the check. */
+  TURNSTILE_SECRET?: string;
 }
 
 const LIMITS: Record<string, number> = {
@@ -51,6 +55,18 @@ export default {
       return json({ success: true }, 200, corsHeaders);
     }
 
+    // Turnstile: Cloudflare's check that a person, not a script, filled in the form.
+    if (env.TURNSTILE_SECRET) {
+      const human = await passesTurnstile(
+        env.TURNSTILE_SECRET,
+        str(payload['cf-turnstile-response']),
+        request.headers.get('CF-Connecting-IP') ?? '',
+      );
+      if (!human) {
+        return json({ success: false, error: 'verification failed' }, 403, corsHeaders);
+      }
+    }
+
     const fields = {
       name: str(payload.name),
       email: str(payload.email),
@@ -76,7 +92,10 @@ export default {
 
     const oneLineName = fields.name.replace(/\s+/g, ' ');
     // A website on the enquiry means they want the free review too, so make it easy to spot.
-    const subject = fields.website ? `New enquiry, with a site to review: ${oneLineName}` : `New enquiry: ${oneLineName}`;
+    const base = fields.website ? `New enquiry, with a site to review: ${oneLineName}` : `New enquiry: ${oneLineName}`;
+    // Pitches still arrive, just labelled, so a Gmail filter can file them away.
+    const pitch = looksLikePitch([fields.name, fields.business, fields.message].join('\n'));
+    const subject = pitch ? `[Probably a pitch] ${base}` : base;
 
     const rows: [string, string][] = [
       ['Name', fields.name],
@@ -120,6 +139,22 @@ export default {
     return json({ success: true }, 200, corsHeaders);
   },
 };
+
+async function passesTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
+  if (!token) return false;
+  const body = new FormData();
+  body.append('secret', secret);
+  body.append('response', token);
+  if (ip) body.append('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const data = (await res.json()) as { success?: boolean };
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile check failed:', err);
+    return false;
+  }
+}
 
 function str(v: FormDataEntryValue | undefined): string {
   return typeof v === 'string' ? v.trim() : '';

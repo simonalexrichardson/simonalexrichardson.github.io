@@ -34,6 +34,12 @@ export const site = {
   /** The Cloudflare Worker in /worker. PUBLIC_FORM_ENDPOINT overrides it for local testing. */
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? 'https://contact.simonrichardson.dev/',
 
+  /**
+   * Cloudflare Turnstile site key (public, safe to commit). Empty leaves the check off.
+   * PUBLIC_TURNSTILE_SITE_KEY overrides it for local testing.
+   */
+  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '',
+
   location: { town: 'Hitchin', county: 'Hertfordshire', country: 'GB' },
   serviceArea: ['Hertfordshire', 'Cambridgeshire'],
   /** Named on the site so people nearby see their own town (and so does Google). */

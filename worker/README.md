@@ -32,6 +32,25 @@ To call the worker from `https://contact.simonrichardson.dev/` instead of the wo
 2. Enter `contact.simonrichardson.dev` — Cloudflare adds the DNS record automatically.
 3. Update the `fetch` URL in [src/components/Contact.astro](../src/components/Contact.astro) to `https://contact.simonrichardson.dev/`.
 
+### 4. Turnstile (spam check)
+
+Cloudflare Turnstile checks a person sent the form. It's off until both keys exist, so set it up in this order:
+
+1. Cloudflare dashboard → **Turnstile → Add widget**. Hostname `simonrichardson.dev`, mode **Managed**.
+2. Put the **site key** (public) in `turnstileSiteKey` in [src/config/site.ts](../src/config/site.ts), then push so the live form sends a Turnstile pass.
+3. Only then set the **secret key**, so the Worker starts checking it:
+
+   ```sh
+   cd worker
+   npx wrangler secret put TURNSTILE_SECRET
+   ```
+
+To turn the check off again, `npx wrangler secret delete TURNSTILE_SECRET`.
+
+## Sales pitches
+
+Messages that read like a sales pitch (see `src/pitch.ts`) still arrive, but with `[Probably a pitch]` at the start of the subject. A Gmail filter on that subject can skip the inbox.
+
 ## Local testing
 
 ```sh

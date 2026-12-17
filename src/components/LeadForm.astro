@@ -20,7 +20,10 @@ interface Props {
 }
 
 const { fields, submitLabel, successTitle, successBody } = Astro.props;
+const turnstileKey = site.turnstileSiteKey;
 ---
+
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <div class="lead" data-lead-root>
   <noscript>
@@ -56,6 +59,11 @@ const { fields, submitLabel, successTitle, successBody } = Astro.props;
         {f.hint && <p id={`lead-${f.name}-hint`} class="lead__hint">{f.hint}</p>}
       </div>
     ))}
+
+    {/* Cloudflare's check that a person is sending this. Hidden unless it needs a click. */}
+    {turnstileKey && (
+      <div class="cf-turnstile lead__check" data-sitekey={turnstileKey} data-appearance="interaction-only" data-theme="light" />
+    )}
 
     <button type="submit" class="btn btn--primary" data-label={submitLabel}>{submitLabel}</button>
     <p class="lead__small">I only use this to reply to you. <a href="/privacy">Privacy</a>.</p>
@@ -99,6 +107,10 @@ const { fields, submitLabel, successTitle, successBody } = Astro.props;
         success.focus();
       } catch {
         error.hidden = false;
+        // A Turnstile pass only works once, so get a fresh one for the next try.
+        const check = form.querySelector<HTMLElement>('.cf-turnstile');
+        const turnstile = (window as { turnstile?: { reset: (el: HTMLElement) => void } }).turnstile;
+        if (check && turnstile) turnstile.reset(check);
         button.disabled = false;
         button.textContent = button.dataset.label ?? 'Send';
       }
