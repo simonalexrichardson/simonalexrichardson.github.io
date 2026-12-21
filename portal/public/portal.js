@@ -33,11 +33,26 @@ addEventListener('DOMContentLoaded', () => {
   });
 
   // One press sends once: the button shows it's working and can't be pressed twice.
+  // Forms marked data-confirm ask first (deleting, for example).
   document.querySelectorAll('form').forEach((form) => form.addEventListener('submit', (event) => {
-    const button = form.querySelector('button[type=submit]');
+    if (form.dataset.confirm && !confirm(form.dataset.confirm)) { event.preventDefault(); return; }
+    const button = event.submitter || form.querySelector('button[type=submit]');
     if (!button) return;
     if (button.classList.contains('is-busy')) { event.preventDefault(); return; }
     button.classList.add('is-busy');
+  }));
+
+  // Lead filters swap the list in place instead of loading a new page. The address still updates,
+  // so a refresh or the back button lands on the same list.
+  document.querySelectorAll('[data-views]').forEach((nav) => nav.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-view]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    nav.querySelectorAll('a[data-view]').forEach((a) => a.toggleAttribute('aria-current', a === link));
+    link.setAttribute('aria-current', 'page');
+    document.querySelectorAll('[data-list]').forEach((list) => { list.hidden = list.dataset.list !== link.dataset.view; });
+    link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    history.replaceState(null, '', link.href);
   }));
 
   // Ctrl or Cmd + Enter sends a message.

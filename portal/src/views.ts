@@ -40,11 +40,11 @@ const isUnlimited = (allowance: number) => allowance < 0;
 const ref = (n: number) => String(n).padStart(3, '0');
 const firstName = (name: string) => name.split(' ')[0];
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // ── Layout ──────────────────────────────────────────────────────────
 
-type Active = 'requests' | 'new' | 'clients';
+export type Active = 'requests' | 'new' | 'clients' | 'leads' | 'stats';
 
 export function page(opts: {
   title: string; user?: User | null; body: Html; width?: 'narrow' | 'auth'; flash?: string; active?: Active;
@@ -56,7 +56,9 @@ export function page(opts: {
     <nav class="tabbar" aria-label="Portal">
       ${user.is_admin
         ? html`<a href="/admin"${cur('requests')}>${icon('inbox')}<span>Requests</span></a>
-      <a href="/admin/clients"${cur('clients')}>${icon('users')}<span>Clients</span></a>`
+      <a href="/admin/clients"${cur('clients')}>${icon('users')}<span>Clients</span></a>
+      <a href="/admin/leads"${cur('leads')}>${icon('handshake')}<span>Leads</span></a>
+      <a href="/admin/stats"${cur('stats')}>${icon('chart-column')}<span>Stats</span></a>`
         : html`<a href="/"${cur('requests')}>${icon('list-checks')}<span>Requests</span></a>
       <a class="tabbar__new" href="/requests/new"${cur('new')}>${icon('plus')}<span>New request</span></a>`}
       <a class="tabbar__site" href="https://simonrichardson.dev">${icon('globe')}<span>Website</span></a>
@@ -97,7 +99,7 @@ ${flash ? html`<p class="toast" role="status">${icon('circle-check')}<span>${fla
 </html>`;
 }
 
-const head = (label: Value, title: Value, sub?: Value) => html`
+export const head = (label: Value, title: Value, sub?: Value) => html`
 <header class="head">
   ${label ? html`<p class="eyebrow">${label}</p>` : ''}
   <h1>${title}</h1>
@@ -105,10 +107,10 @@ const head = (label: Value, title: Value, sub?: Value) => html`
 </header>`;
 
 export const pill = (s: Status) => html`<span class="pill pill--${s}">${icon(STATUS_ICON[s])}${STATUS_LABEL[s]}</span>`;
-const errorBox = (error?: string) => (error ? html`<p class="error" role="alert">${error}</p>` : '');
-const optional = (text = 'optional') => html` <span class="optional">(${text})</span>`;
+export const errorBox = (error?: string) => (error ? html`<p class="error" role="alert">${error}</p>` : '');
+export const optional = (text = 'optional') => html` <span class="optional">(${text})</span>`;
 
-const empty = (text: Value, action?: Html) => html`
+export const empty = (text: Value, action?: Html) => html`
 <div class="empty">${art.browser}<p>${text}</p>${action ?? ''}</div>`;
 
 // ── Sign in ─────────────────────────────────────────────────────────
@@ -209,7 +211,7 @@ function requestList(rows: RequestRow[], view: 'client' | 'admin', showClient = 
   })}</ul>`;
 }
 
-const sectionHead = (title: string, count?: number) =>
+export const sectionHead = (title: string, count?: number) =>
   html`<h2 class="h2">${title}${count !== undefined ? html` <span class="count">${count}</span>` : ''}</h2>`;
 
 /** A file picker that shows what was picked (with portal.js) and takes drag and drop. */

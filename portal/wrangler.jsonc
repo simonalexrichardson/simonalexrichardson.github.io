@@ -33,7 +33,9 @@
     "FROM_EMAIL": "portal@simonrichardson.dev",
     // Replies go here, not to FROM_EMAIL: only hello@ is forwarded to Simon's inbox.
     "REPLY_TO": "hello@simonrichardson.dev",
-    "CARE_MINUTES": "30"
+    "CARE_MINUTES": "30",
+    // For the Stats page. Not secret; the token that reads the numbers is (CF_ANALYTICS_TOKEN).
+    "CF_ACCOUNT_ID": "974c921a4b29619bbfc7da4dc25ecbb0"
   }
   // ADMIN_EMAIL (the address you sign in with as admin) is a secret, so it isn't in the repo:
   //   npx wrangler secret put ADMIN_EMAIL

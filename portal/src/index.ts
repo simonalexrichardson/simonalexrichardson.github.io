@@ -4,8 +4,10 @@
 import { currentUser, createLoginLink, endSession, ensureAdmin, findUserByEmail, redeemToken, startSession, type User } from './auth';
 import { flush, queue } from './email';
 import { toString, type Html } from './html';
-import { field, isEmail, monthStart } from './util';
+import { addDays, dayStart, field, fromIsoDay, isEmail, isoDay, monthStart } from './util';
 import * as v from './views';
+import * as lv from './leadsViews';
+import { statsPage } from './stats';
 import { UNLIMITED } from './views';
 
 // Columns for request lists: message count, and whether Simon wrote the latest message.
@@ -72,6 +74,17 @@ async function route(c: Ctx): Promise<Response> {
     if ((r = m(/^\/admin\/clients\/(\d+)$/)) && GET) return adminClient(c, user, +r[1]);
     if ((r = m(/^\/admin\/clients\/(\d+)$/)) && POST) return updateClient(c, +r[1]);
     if ((r = m(/^\/admin\/clients\/(\d+)\/people$/)) && POST) return addPerson(c, user, +r[1]);
+
+    if (path === '/admin/leads' && GET) return adminLeads(c, user);
+    if (path === '/admin/leads' && POST) return addLead(c, user);
+    if ((r = m(/^\/admin\/leads\/(\d+)$/)) && GET) return adminLead(c, user, +r[1]);
+    if ((r = m(/^\/admin\/leads\/(\d+)$/)) && POST) return updateLead(c, user, +r[1]);
+    if ((r = m(/^\/admin\/leads\/(\d+)\/next$/)) && POST) return setNextStep(c, +r[1]);
+    if ((r = m(/^\/admin\/leads\/(\d+)\/events$/)) && POST) return logLeadEvent(c, user, +r[1]);
+    if ((r = m(/^\/admin\/leads\/(\d+)\/status$/)) && POST) return setLeadStatus(c, +r[1]);
+    if ((r = m(/^\/admin\/leads\/(\d+)\/delete$/)) && POST) return deleteLead(c, +r[1]);
+
+    if (path === '/admin/stats' && GET) return statsPage(c.env, user, c.url).then((body) => page(body));
   }
 
   return page(v.notFoundPage(user), 404);
@@ -318,6 +331,180 @@ async function addPerson(c: Ctx, user: User, id: number): Promise<Response> {
   return redirect(`/admin/clients/${id}?flash=person`);
 }
 
+// ── Admin: leads ────────────────────────────────────────────────────
+
+const ACTIVE_SQL = `('to_contact', 'contacted', 'replied', 'interested')`;
+const LEAD_COLS = `l.*, (SELECT MAX(e.at) FROM lead_events e WHERE e.lead_id = l.id AND e.kind IN ('sent', 'call', 'reply')) AS last_touch`;
+
+/** Which leads each filter shows. `?1` is the start of tomorrow, so "due" means today or late. */
+const LEAD_VIEWS: Record<lv.LeadView, { where: string; order: string }> = {
+  due: { where: `status IN ${ACTIVE_SQL} AND next_date IS NOT NULL AND next_date < ?1`, order: 'next_date, business' },
+  talking: { where: `status IN ('replied', 'interested')`, order: 'COALESCE(next_date, 9e15), updated_at DESC' },
+  waiting: { where: `status = 'contacted' AND (next_date IS NULL OR next_date >= ?1)`, order: 'COALESCE(next_date, 9e15), business' },
+  to_contact: { where: `status = 'to_contact'`, order: 'COALESCE(next_date, 9e15), business' },
+  won: { where: `status = 'won'`, order: 'updated_at DESC' },
+  closed: { where: `status IN ('declined', 'do_not_contact')`, order: 'updated_at DESC' },
+  all: { where: '1 = 1', order: 'business COLLATE NOCASE' },
+};
+
+async function adminLeads(c: Ctx, user: User, error?: string): Promise<Response> {
+  const asked = c.url.searchParams.get('view') as lv.LeadView | null;
+  const tomorrow = addDays(Date.now(), 1);
+  const counts = await leadCounts(c.env, tomorrow);
+  // With nothing due, open on whatever's most useful instead of an empty list.
+  const view: lv.LeadView = asked && asked in LEAD_VIEWS ? asked
+    : counts.view_due ? 'due' : counts.view_talking ? 'talking' : counts.view_waiting ? 'waiting' : 'all';
+  // Every list comes in one go, so switching between them on the page is instant.
+  const names = Object.keys(LEAD_VIEWS) as lv.LeadView[];
+  const results = await c.env.DB.batch(names.map((name) => {
+    const { where, order } = LEAD_VIEWS[name];
+    return c.env.DB.prepare(`SELECT ${LEAD_COLS} FROM leads l WHERE ${where} ORDER BY ${order} LIMIT 500`)
+      .bind(...(where.includes('?1') ? [tomorrow] : []));
+  }));
+  const lists = Object.fromEntries(names.map((name, i) => [name, results[i].results as lv.LeadRow[]])) as Record<lv.LeadView, lv.LeadRow[]>;
+  return page(lv.leadsPage({ user, lists, view, counts, flash: flashFrom(c.url), error }), error ? 400 : 200);
+}
+
+async function leadCounts(env: Env, tomorrow: number): Promise<lv.LeadCounts> {
+  const views = Object.entries(LEAD_VIEWS).map(([name, { where }]) => `SUM(CASE WHEN ${where} THEN 1 ELSE 0 END) AS view_${name}`).join(',\n');
+  const row = await env.DB.prepare(
+    `SELECT
+       SUM(status != 'to_contact') AS contacted,
+       SUM(status IN ('replied', 'interested', 'won') OR EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = leads.id AND e.kind = 'reply')) AS replied,
+       SUM(status = 'interested') AS interested,
+       SUM(status = 'won') AS won,
+       ${views}
+     FROM leads`,
+  ).bind(tomorrow).first<lv.LeadCounts>();
+  const counts = Object.fromEntries(Object.entries(row ?? {}).map(([k, n]) => [k, Number(n) || 0]));
+  counts.due = counts.view_due ?? 0;
+  return counts;
+}
+
+function leadValues(form: FormData) {
+  const channel = field(form, 'channel', 20) as lv.Channel;
+  return {
+    business: field(form, 'business', 120),
+    contact: field(form, 'contact', 80) || null,
+    email: field(form, 'email', 320).toLowerCase() || null,
+    phone: field(form, 'phone', 40) || null,
+    website: cleanUrl(field(form, 'website', 200)),
+    town: field(form, 'town', 80) || null,
+    channel: lv.CHANNELS.includes(channel) ? channel : 'email',
+    notes: field(form, 'notes', 2000) || null,
+  };
+}
+
+async function addLead(c: Ctx, user: User): Promise<Response> {
+  const form = await c.req.formData();
+  const l = leadValues(form);
+  if (!l.business) return adminLeads(c, user, 'Give the business a name.');
+  if (l.email && !isEmail(l.email)) return adminLeads(c, user, "That email address doesn't look right.");
+  const now = Date.now();
+  const contacted = !!form.get('contacted_today');
+  const row = await c.env.DB.prepare(
+    `INSERT INTO leads (business, contact, email, phone, website, town, channel, status, next_date, next_action, notes, created_at, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12) RETURNING id`,
+  ).bind(l.business, l.contact, l.email, l.phone, l.website, l.town, l.channel,
+    contacted ? 'contacted' : 'to_contact', contacted ? addDays(now, 14) : null, contacted ? 'Follow up' : null, l.notes, now,
+  ).first<{ id: number }>();
+  if (contacted) await addLeadEvent(c.env, row!.id, 'sent', null, now);
+  return redirect(`/admin/leads/${row!.id}?flash=lead_added`);
+}
+
+async function loadLead(env: Env, id: number): Promise<lv.LeadRow | null> {
+  return env.DB.prepare('SELECT * FROM leads WHERE id = ?1').bind(id).first<lv.LeadRow>();
+}
+
+async function adminLead(c: Ctx, user: User, id: number, error?: string): Promise<Response> {
+  const lead = await loadLead(c.env, id);
+  if (!lead) return page(v.notFoundPage(user), 404);
+  const events = await c.env.DB.prepare('SELECT id, kind, body, at FROM lead_events WHERE lead_id = ?1 ORDER BY at DESC, id DESC')
+    .bind(id).all<lv.EventRow>();
+  return page(lv.leadPage({ user, lead, events: events.results, flash: flashFrom(c.url), error }), error ? 400 : 200);
+}
+
+async function updateLead(c: Ctx, user: User, id: number): Promise<Response> {
+  const l = leadValues(await c.req.formData());
+  if (!l.business) return adminLead(c, user, id, 'Give the business a name.');
+  if (l.email && !isEmail(l.email)) return adminLead(c, user, id, "That email address doesn't look right.");
+  await c.env.DB.prepare(
+    `UPDATE leads SET business = ?2, contact = ?3, email = ?4, phone = ?5, website = ?6, town = ?7, channel = ?8, notes = ?9, updated_at = ?10 WHERE id = ?1`,
+  ).bind(id, l.business, l.contact, l.email, l.phone, l.website, l.town, l.channel, l.notes, Date.now()).run();
+  return redirect(`/admin/leads/${id}?flash=saved`);
+}
+
+async function setNextStep(c: Ctx, id: number): Promise<Response> {
+  const form = await c.req.formData();
+  const lead = await loadLead(c.env, id);
+  if (!lead) return redirect('/admin/leads');
+  if (form.get('clear')) {
+    await c.env.DB.prepare('UPDATE leads SET next_date = NULL, next_action = NULL, updated_at = ?2 WHERE id = ?1').bind(id, Date.now()).run();
+    return redirect(`/admin/leads/${id}?flash=next_cleared`);
+  }
+  const inDays = Number(field(form, 'in_days', 3));
+  const date = inDays > 0 ? addDays(Date.now(), Math.min(inDays, 365)) : fromIsoDay(field(form, 'date', 10));
+  if (!date) return redirect(`/admin/leads/${id}?flash=nodate`);
+  const action = field(form, 'action', 120) || lead.next_action || 'Follow up';
+  await c.env.DB.prepare('UPDATE leads SET next_date = ?2, next_action = ?3, updated_at = ?4 WHERE id = ?1').bind(id, date, action, Date.now()).run();
+  return redirect(`/admin/leads/${id}?flash=next_set`);
+}
+
+async function logLeadEvent(c: Ctx, user: User, id: number): Promise<Response> {
+  const form = await c.req.formData();
+  const lead = await loadLead(c.env, id);
+  if (!lead) return page(v.notFoundPage(user), 404);
+  const kind = field(form, 'kind', 10) as lv.EventKind;
+  if (!lv.EVENT_KINDS.includes(kind)) return adminLead(c, user, id, 'Pick what happened.');
+  const body = field(form, 'body', 2000) || null;
+  if (kind === 'note' && !body) return adminLead(c, user, id, 'Write the note first.');
+
+  // Today keeps the time it was logged; an earlier day is placed at midday.
+  const dateStr = field(form, 'date', 10);
+  const now = Date.now();
+  const day = fromIsoDay(dateStr);
+  const at = !day || dateStr === isoDay(now) ? now : Math.min(day + 12 * 3_600_000, now);
+  await addLeadEvent(c.env, id, kind, body, at);
+
+  // Keep the status and next step in line with what just happened.
+  let status = lead.status;
+  let next: [number | null, string | null] = [lead.next_date, lead.next_action];
+  const active = lv.ACTIVE.includes(status);
+  if ((kind === 'sent' || kind === 'call') && status === 'to_contact') status = 'contacted';
+  if (kind === 'sent' && active) next = [addDays(at, 14), 'Follow up'];
+  if (kind === 'reply' && (status === 'to_contact' || status === 'contacted')) status = 'replied';
+  if (kind === 'reply' && active) next = [dayStart(now), 'Reply to them'];
+  if (status !== lead.status) await addLeadEvent(c.env, id, 'status', `${lv.STATUS[lead.status].label} → ${lv.STATUS[status].label}`, at);
+  await c.env.DB.prepare('UPDATE leads SET status = ?2, next_date = ?3, next_action = ?4, updated_at = ?5 WHERE id = ?1')
+    .bind(id, status, next[0], next[1], now).run();
+  return redirect(`/admin/leads/${id}?flash=logged`);
+}
+
+async function setLeadStatus(c: Ctx, id: number): Promise<Response> {
+  const status = field(await c.req.formData(), 'status', 20) as lv.LeadStatus;
+  const lead = await loadLead(c.env, id);
+  if (!lead || !lv.LEAD_STATUSES.includes(status) || status === lead.status) return redirect(`/admin/leads/${id}`);
+  const now = Date.now();
+  await addLeadEvent(c.env, id, 'status', `${lv.STATUS[lead.status].label} → ${lv.STATUS[status].label}`, now);
+  // Won or closed: nothing left to chase.
+  const closed = !lv.ACTIVE.includes(status);
+  await c.env.DB.prepare(`UPDATE leads SET status = ?2, updated_at = ?3${closed ? ', next_date = NULL, next_action = NULL' : ''} WHERE id = ?1`)
+    .bind(id, status, now).run();
+  return redirect(`/admin/leads/${id}?flash=status`);
+}
+
+async function deleteLead(c: Ctx, id: number): Promise<Response> {
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM lead_events WHERE lead_id = ?1').bind(id),
+    c.env.DB.prepare('DELETE FROM leads WHERE id = ?1').bind(id),
+  ]);
+  return redirect('/admin/leads?view=all&flash=lead_deleted');
+}
+
+async function addLeadEvent(env: Env, leadId: number, kind: lv.EventKind, body: string | null, at: number): Promise<void> {
+  await env.DB.prepare('INSERT INTO lead_events (lead_id, kind, body, at) VALUES (?1, ?2, ?3, ?4)').bind(leadId, kind, body, at).run();
+}
+
 // ── Helpers ─────────────────────────────────────────────────────────
 
 async function loadRequest(env: Env, user: User, id: number) {
@@ -417,6 +604,12 @@ const FLASH: Record<string, string> = {
   person: 'Person added.',
   saved: 'Saved.',
   nominutes: 'Pick how many minutes first.',
+  lead_added: 'Lead added.',
+  lead_deleted: 'Lead deleted.',
+  logged: 'Logged.',
+  next_set: 'Next step set.',
+  next_cleared: 'Next step cleared.',
+  nodate: 'Pick a date first.',
 };
 const flashFrom = (url: URL) => FLASH[url.searchParams.get('flash') ?? ''];
 
