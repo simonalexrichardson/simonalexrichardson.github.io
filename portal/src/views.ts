@@ -82,7 +82,7 @@ export function page(opts: {
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <div class="wrap bar__inner">
-    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>Simon Richardson<small>Client portal</small></span></a>
+    <a class="brand" href="/"><img src="/logo-mark.svg" width="30" height="30" alt=""><span>Simon Richardson<small>Client portal</small></span></a>
     ${nav}
   </div>
 </header>
