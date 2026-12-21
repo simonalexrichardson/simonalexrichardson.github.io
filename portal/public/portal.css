@@ -83,7 +83,7 @@ legend { padding: 0; }
 .bar__inner { display: flex; align-items: center; justify-content: space-between; min-height: 61px; gap: 1.5rem; }
 .brand { display: flex; align-items: center; gap: 0.7rem; color: #fff; text-decoration: none; }
 .brand:hover { color: #fff; }
-.brand img { width: 30px; height: 30px; outline: 1px solid rgba(255, 255, 255, 0.25); }
+.brand img { width: 30px; height: 30px; }
 .brand span { display: grid; font: 700 1.05rem/1.1 var(--display); letter-spacing: -0.02em; }
 .brand small { font: 500 0.625rem/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
 
