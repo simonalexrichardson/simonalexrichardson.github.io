@@ -2,6 +2,8 @@ name = "simonrichardson-contact"
 main = "src/index.ts"
 compatibility_date = "2026-05-01"
 workers_dev = true
+# Never wipe settings added in the Cloudflare dashboard when deploying from here.
+keep_vars = true
 
 routes = [
   { pattern = "contact.simonrichardson.dev", custom_domain = true }

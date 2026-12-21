@@ -122,7 +122,7 @@ export default {
       },
       body: JSON.stringify({
         from: env.FROM_EMAIL,
-        to: env.TO_EMAIL,
+        to: cleanAddress(env.TO_EMAIL),
         reply_to: fields.email,
         subject,
         text,
@@ -132,6 +132,9 @@ export default {
 
     if (!res.ok) {
       const errBody = await res.text();
+      const to = cleanAddress(env.TO_EMAIL ?? '');
+      // The shape of the address, never the address itself.
+      console.error('Destination address shape:', JSON.stringify({ length: to.length, ats: to.split('@').length - 1, spaces: /\s/.test(to), raw: (env.TO_EMAIL ?? '').length }));
       console.error('Resend error:', res.status, errBody);
       return json({ success: false, error: 'send failed' }, 502, corsHeaders);
     }
@@ -141,19 +144,28 @@ export default {
 };
 
 async function passesTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
-  if (!token) return false;
+  if (!token) {
+    console.warn('Turnstile said no: the form sent no token');
+    return false;
+  }
   const body = new FormData();
-  body.append('secret', secret);
+  body.append('secret', secret.trim());
   body.append('response', token);
   if (ip) body.append('remoteip', ip);
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-    const data = (await res.json()) as { success?: boolean };
+    const data = (await res.json()) as { success?: boolean; 'error-codes'?: string[]; hostname?: string };
+    if (data.success !== true) console.warn('Turnstile said no:', JSON.stringify(data['error-codes']), data.hostname ?? '');
     return data.success === true;
   } catch (err) {
     console.error('Turnstile check failed:', err);
     return false;
   }
+}
+
+// Secrets pasted into a terminal can pick up spaces, line breaks or quotes around them.
+function cleanAddress(value: string): string {
+  return value.trim().replace(/^["'<]+|["'>]+$/g, '').trim();
 }
 
 function str(v: FormDataEntryValue | undefined): string {
