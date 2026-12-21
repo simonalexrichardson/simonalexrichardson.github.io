@@ -109,6 +109,7 @@ async function login(c: Ctx): Promise<Response> {
       else await send(c, [{
         to: user.email,
         subject: 'Your sign-in link',
+        heading: 'Your sign-in link',
         lines: [`Hi ${user.name.split(' ')[0]},`, 'Here is your link to sign in to the client portal. It works once, for the next 20 minutes.', "If you didn't ask for this, you can ignore this email."],
         button: { label: 'Sign in', url: link },
       }]);
@@ -163,7 +164,9 @@ async function createRequest(c: Ctx, user: User): Promise<Response> {
   await send(c, [{
     to: c.env.ADMIN_EMAIL,
     subject: `${values.urgency === 'urgent' ? 'URGENT: ' : ''}New request from ${user.business}: ${values.title}`,
-    lines: [`${user.name} (${user.business}) asked for a change.`, values.title, values.body],
+    heading: `${values.urgency === 'urgent' ? 'Urgent request' : 'New request'} from ${user.business}`,
+    lines: [`${user.name} asked for a change.`],
+    quote: { who: values.title, text: values.body },
     button: { label: 'Open the request', url: `${c.env.PORTAL_URL}/requests/${id}` },
   }]);
   return redirect(`/requests/${id}?flash=sent`);
@@ -212,9 +215,9 @@ async function addMessage(c: Ctx, user: User, id: number): Promise<Response> {
   const link = { label: 'Open the request', url: `${c.env.PORTAL_URL}/requests/${id}` };
   await send(c, user.is_admin
     ? (await clientEmails(c.env, req.client_id)).map((to) => ({
-        to, subject: `Simon replied: ${req.title}`, lines: ['Simon replied to your request.', body], button: link,
+        to, subject: `Simon replied: ${req.title}`, heading: 'Simon replied', lines: [`About your request: ${req.title}`], quote: { who: 'Simon', text: body }, button: link,
       }))
-    : [{ to: c.env.ADMIN_EMAIL, subject: `${req.business} replied: ${req.title}`, lines: [`${user.name} wrote:`, body], button: link }]);
+    : [{ to: c.env.ADMIN_EMAIL, subject: `${req.business} replied: ${req.title}`, heading: `${req.business} replied`, lines: [`About: ${req.title}`], quote: { who: user.name, text: body }, button: link }]);
   return redirect(`/requests/${id}?flash=message`);
 }
 
@@ -268,7 +271,8 @@ async function setStatus(c: Ctx, user: User, id: number): Promise<Response> {
     await send(c, (await clientEmails(c.env, req.client_id)).map((to) => ({
       to,
       subject: `${done ? 'Done' : 'On it'}: ${req.title}`,
-      lines: [done ? "Your change is done and live. Have a look, and reply if anything isn't quite right." : "I'm working on your request now."],
+      heading: done ? 'All done' : "I'm on it",
+      lines: [`Your request: ${req.title}`, done ? "It's done and live. Have a look, and reply if anything isn't quite right." : "I'm working on it now. I'll let you know when it's live."],
       button: { label: 'Open the request', url: `${c.env.PORTAL_URL}/requests/${id}` },
     })));
   }
@@ -568,6 +572,7 @@ async function invite(c: Ctx, name: string, email: string, business: string): Pr
   await send(c, [{
     to: email,
     subject: 'Your client portal is ready',
+    heading: 'Your client portal is ready',
     lines: [
       `Hi ${name.split(' ')[0]},`,
       `I've set up a client portal for ${business}. It's where you can ask me for changes to your website, send photos, and see when things are done.`,
