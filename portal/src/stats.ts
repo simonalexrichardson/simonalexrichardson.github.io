@@ -1,4 +1,5 @@
-// Admin: visits to simonrichardson.dev, from Cloudflare Web Analytics (no cookies, no tracking).
+// Admin: visits to the sites on the Cloudflare account (simonrichardson.dev first, then client
+// sites), from Cloudflare Web Analytics (no cookies, no tracking). One site at a time.
 // Needs CF_ANALYTICS_TOKEN (an API token with Account Analytics: Read) and CF_ACCOUNT_ID.
 
 import { html, type Html } from './html';
@@ -35,22 +36,32 @@ async function gql<T>(token: string, query: string, variables: Record<string, st
   return body.data;
 }
 
-/** The site's tag, set or found: the site with the most page views in the range. */
-async function siteTag(env: StatsEnv, start: string, end: string): Promise<string | null> {
-  if (env.CF_SITE_TAG) return env.CF_SITE_TAG;
-  const data = await gql<{ viewer: { accounts: { sites: Group<{ siteTag: string }>[] }[] } }>(env.CF_ANALYTICS_TOKEN!, `
+type Site = { tag: string; host: string; views: number };
+
+const bareHost = (h: string) => h.toLowerCase().replace(/^www\./, '');
+
+/** Every site on the account with visits in the last 30 days, named by its busiest address. */
+async function listSites(env: StatsEnv): Promise<Site[]> {
+  const end = new Date();
+  const start = new Date(end.getTime() - 30 * 86_400_000);
+  const data = await gql<{ viewer: { accounts: { sites: Group<{ siteTag: string; requestHost: string }>[] }[] } }>(env.CF_ANALYTICS_TOKEN!, `
     query Sites($account: string!, $start: Time!, $end: Time!) { viewer { accounts(filter: { accountTag: $account }) {
-      sites: rumPageloadEventsAdaptiveGroups(limit: 5, filter: { datetime_geq: $start, datetime_lt: $end }, orderBy: [count_DESC]) { count dimensions { siteTag } }
-    } } }`, { account: env.CF_ACCOUNT_ID!, start, end });
-  return data.viewer.accounts[0]?.sites[0]?.dimensions.siteTag ?? null;
+      sites: rumPageloadEventsAdaptiveGroups(limit: 100, filter: { datetime_geq: $start, datetime_lt: $end }, orderBy: [count_DESC]) { count dimensions { siteTag requestHost } }
+    } } }`, { account: env.CF_ACCOUNT_ID!, start: start.toISOString(), end: end.toISOString() });
+  const byTag = new Map<string, Site>();
+  for (const g of data.viewer.accounts[0]?.sites ?? []) {
+    const { siteTag: tag, requestHost } = g.dimensions;
+    const had = byTag.get(tag);
+    if (had) had.views += g.count; // rows come busiest first, so the first host seen names the site
+    else byTag.set(tag, { tag, host: bareHost(requestHost || 'Unnamed site'), views: g.count });
+  }
+  return [...byTag.values()];
 }
 
-async function load(env: StatsEnv, days: number): Promise<StatsData | null> {
+async function load(env: StatsEnv, days: number, tag: string): Promise<StatsData | null> {
   const end = new Date();
   const start = new Date(end.getTime() - days * 86_400_000);
   const vars = { account: env.CF_ACCOUNT_ID!, start: start.toISOString(), end: end.toISOString() };
-  const tag = await siteTag(env, vars.start, vars.end);
-  if (!tag) return null;
   const f = '{ siteTag: $tag, datetime_geq: $start, datetime_lt: $end }';
   const data = await gql<{ viewer: { accounts: StatsData[] } }>(env.CF_ANALYTICS_TOKEN!, `
     query Stats($account: string!, $tag: string!, $start: Time!, $end: Time!) { viewer { accounts(filter: { accountTag: $account }) {
@@ -124,20 +135,35 @@ function setupCard(): Html {
 export async function statsPage(env: StatsEnv, user: User, url: URL): Promise<Html> {
   const asked = Number(url.searchParams.get('days'));
   const days = RANGES.some(([n]) => n === asked) ? asked : 30;
-  const nav = html`<nav class="segment segment--two" aria-label="Range">${RANGES.map(([n, label]) => html`
-  <a href="/admin/stats?days=${n}"${n === days ? html` aria-current="page"` : ''}>${label}</a>`)}</nav>`;
-  const top = head('Admin', 'Website stats', html`Visits to <a href="${env.SITE_URL}" target="_blank" rel="noopener">simonrichardson.dev</a>, counted without cookies.`);
-
-  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) return page({ title: 'Stats', user, active: 'stats', body: html`${top}${setupCard()}` });
+  const mine = bareHost(new URL(env.SITE_URL).host);
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) return page({ title: 'Stats', user, active: 'stats', body: html`${head('Admin', 'Website stats', 'Visits to your sites, counted without cookies.')}${setupCard()}` });
 
   let data: StatsData | null = null;
   let problem = '';
+  let sites: Site[] = [];
+  let site: Site | undefined;
   try {
-    data = await load(env, days);
+    sites = await listSites(env);
+    // Yours first, then the rest busiest first.
+    sites.sort((a, b) => Number(b.host === mine) - Number(a.host === mine) || b.views - a.views);
+    const askedHost = url.searchParams.get('site');
+    site = sites.find((s) => s.host === askedHost)
+      ?? (env.CF_SITE_TAG ? sites.find((s) => s.tag === env.CF_SITE_TAG) : undefined)
+      ?? sites[0];
+    if (site) data = await load(env, days, site.tag);
   } catch (err) {
     problem = err instanceof Error ? err.message : String(err);
     console.error('Stats failed:', problem);
   }
+
+  const q = (s: Site | undefined, d: number) => `/admin/stats?${s ? `site=${encodeURIComponent(s.host)}&` : ''}days=${d}`;
+  const top = head('Admin', 'Website stats', site
+    ? html`Visits to <a href="https://${site.host}" target="_blank" rel="noopener">${site.host}</a>, counted without cookies.`
+    : 'Visits to your sites, counted without cookies.');
+  const picker = sites.length > 1 ? html`<nav class="segment segment--scroll" aria-label="Site">${sites.map((s) => html`
+  <a href="${q(s, days)}"${s === site ? html` aria-current="page"` : ''}>${s.host}</a>`)}</nav>` : '';
+  const nav = html`${picker}<nav class="segment segment--two" aria-label="Range">${RANGES.map(([n, label]) => html`
+  <a href="${q(site, n)}"${n === days ? html` aria-current="page"` : ''}>${label}</a>`)}</nav>`;
 
   if (problem) return page({ title: 'Stats', user, active: 'stats', body: html`${top}
 <p class="error" role="alert">Couldn't get the numbers from Cloudflare: ${problem}</p>
@@ -171,6 +197,6 @@ ${nav}
   ${bars('Countries', 'globe', data.countries.map((r) => ({ label: r.dimensions.countryName || 'Unknown', n: r.count })))}
   ${bars('Devices', 'phone', data.devices.map((r) => ({ label: DEVICE[r.dimensions.deviceType] ?? r.dimensions.deviceType, n: r.count })))}
 </div>
-<p class="hint hint--center">Numbers come from Cloudflare Web Analytics and can lag by a few minutes. Your own visits from home aren't counted (your Pi-hole blocks the counter).</p>`,
+<p class="hint hint--center">Numbers come from Cloudflare Web Analytics and can lag by a few minutes. Your own visits from home aren't counted on any of these sites (your Pi-hole blocks the counter).</p>`,
   });
 }
