@@ -38,7 +38,7 @@ export const site = {
    * Cloudflare Turnstile site key (public, safe to commit). Empty leaves the check off.
    * PUBLIC_TURNSTILE_SITE_KEY overrides it for local testing.
    */
-  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '',
+  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAG6xhaWn1FHzDVnR',
 
   location: { town: 'Hitchin', county: 'Hertfordshire', country: 'GB' },
   serviceArea: ['Hertfordshire', 'Cambridgeshire'],
