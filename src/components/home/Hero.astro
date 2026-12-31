@@ -1,140 +1,94 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import CtaPair from '../CtaPair.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import simon from '../../assets/simon.jpg';
 import { site, gbp } from '../../config/site';
-import { featured, projects, concepts } from '../../data/projects';
-
-const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/*.jpg', { eager: true });
-const strip = [featured, ...projects, ...concepts].map((p) => ({ name: p.name, img: shots[`../../assets/work/${p.image}`].default }));
 
 const facts = [
   { big: '£0', small: `upfront. Then ${gbp(site.pricing.plan.monthly)} a month` },
   { big: '1 week', small: 'from first chat to live' },
-  { big: 'Same day', small: 'replies, from me' },
-  { big: '100%', small: 'yours. Domain, words, code' },
+  { big: 'Just me', small: 'no call centre, no bots' },
+  { big: '100%', small: 'yours. Web address, words, code' },
 ];
 ---
 
 <section class="hero">
   <div class="container">
-    <div class="hero__top mono">
-      {site.pricing.founding.left > 0 ? (
-        <a href="/#pricing" class="hero__status"><span class="pulse-dot" aria-hidden="true"></span> Founding offer: {site.pricing.founding.left} places left</a>
-      ) : (
-        <span class="hero__status"><span class="pulse-dot" aria-hidden="true"></span> Taking on new projects</span>
-      )}
-    </div>
-
-    <h1 class="hero__title display">
-      Websites for local businesses.
-      <span class="dim hero__title-2">And all the techy bits around them, sorted.</span>
-    </h1>
-
     <div class="hero__row">
       <div class="hero__intro">
+        <h1 class="hero__title display">
+          Your website, sorted.
+          <span class="dim hero__title-2">Need a change? Just WhatsApp me.</span>
+        </h1>
         <p class="lede">
-          I'm Simon, a web developer in {site.location.town}. I build your website, get you found on Google,
-          set up your email and logo, and look after it all afterwards. In plain English.
+          I'm Simon, from {site.location.town}. I build your website, run it and keep it up to date, so you
+          can get on with the job. {gbp(site.pricing.plan.monthly)} a month, nothing upfront.
         </p>
-        <div class="hero__cta"><CtaPair /></div>
-        <p class="hero__reassure">Free and no obligation. You'll hear back from me the same day.</p>
+        <div class="hero__cta">
+          <WhatsAppButton label="WhatsApp Simon" variant="primary" />
+          <a href="#examples" class="btn btn--ghost">See an example for your trade</a>
+        </div>
+        <p class="hero__reassure">You don't pay until it's live and you're happy with it.</p>
       </div>
 
-      <dl class="facts">
-        {facts.map((f) => (
-          <div>
-            <dt>{f.big}</dt>
-            <dd>{f.small}</dd>
-          </div>
-        ))}
-      </dl>
+      <Image
+        src={simon}
+        alt="Simon Richardson"
+        widths={[320, 480, 800]}
+        sizes="(max-width: 899px) 200px, 400px"
+        format="webp"
+        quality={80}
+        loading="eager"
+        fetchpriority="high"
+        class="hero__photo"
+      />
     </div>
-  </div>
 
-  <a href="#work" class="reel" aria-label="See my work">
-    <div class="reel__track" aria-hidden="true" data-reel>
-      {[0, 1].map(() => (
-        <ul class="reel__list" role="list">
-          {strip.map((s) => (
-            <li>
-              <Image src={s.img} alt="" width={420} widths={[320, 420]} sizes="320px" format="webp" quality={65} loading="eager" />
-              <span class="mono">{s.name}</span>
-            </li>
-          ))}
-        </ul>
+    <dl class="facts">
+      {facts.map((f) => (
+        <div>
+          <dt>{f.big}</dt>
+          <dd>{f.small}</dd>
+        </div>
       ))}
-    </div>
-  </a>
+    </dl>
+  </div>
 </section>
 
-<script>
-
-  // The reel of sites. Moves by measured pixels and wraps by exactly one copy's width,
-  // so it loops forever with no jump, and survives resizes.
-  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
-  const firstCopy = reel.firstElementChild as HTMLElement;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let x = 0;
-  let paused = false;
-  let last = performance.now();
-  reel.parentElement!.addEventListener('mouseenter', () => (paused = true));
-  reel.parentElement!.addEventListener('mouseleave', () => (paused = false));
-  const step = (now: number) => {
-    const dt = Math.min(now - last, 64);
-    last = now;
-    if (!paused && !still && !document.hidden) {
-      const w = firstCopy.offsetWidth;
-      x = (x + dt * 0.045) % w;
-      reel.style.transform = `translate3d(${-x}px, 0, 0)`;
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-
-</script>
-
 <style>
-  .hero { padding-block: clamp(0.75rem, 2vw, 1.25rem) 0; }
-
-  .hero__top {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    padding-block: 0.9rem;
-    border-block: 1px solid var(--line);
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .hero__status { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); }
-
-  .hero__title {
-    font-size: clamp(2.4rem, 5vw, 4rem);
-    max-width: none;
-    margin-inline: auto;
-    margin-block: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.25rem, 2.5vw, 1.75rem);
-    text-wrap: balance;
-  }
-
-
-  /* Second sentence always starts on its own line */
-  .hero__title-2 { display: block; }
+  .hero { padding-block: clamp(1.5rem, 4vw, 3.5rem) 0; }
 
   .hero__row {
     display: grid;
-    gap: clamp(2rem, 3.5vw, 2.5rem);
-    padding-bottom: clamp(1.5rem, 3vw, 2rem);
+    justify-items: center;
+    align-items: center;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
   }
 
-  .hero__intro { max-width: 58ch; margin-inline: auto; }
+  .hero__row :global(.hero__photo) {
+    order: -1;
+    width: 150px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--gold);
+  }
 
-  .hero__cta { margin-top: 1.5rem; }
+  .hero__title { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 1.25rem; }
+  .hero__title-2 { display: block; }
+  .hero__intro { max-width: 58ch; }
 
-  .hero__reassure { margin-top: 1rem; font-size: 0.95rem; color: var(--muted); }
+  .hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.5rem; }
+  .hero__reassure { margin-top: 1rem; font-weight: 600; }
 
+  @media (min-width: 900px) {
+    .hero__row { grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(2.5rem, 5vw, 5rem); text-align: left; }
+    .hero__row :global(.hero__photo) { order: 0; width: 400px; box-shadow: 8px 8px 0 var(--gold); }
+    .hero__cta { justify-content: flex-start; }
+    .hero__intro .lede { margin-inline: 0; }
+  }
 
-  /* Same outlined boxes as the services grid */
   .facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,50 +99,18 @@ const facts = [
   @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
   .facts > div {
-    padding: 1.5rem 0.75rem 1.6rem;
+    padding: 1.25rem 0.75rem 1.35rem;
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
   }
 
   .facts dt {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
     font-weight: 600;
     letter-spacing: -0.05em;
     line-height: 1;
   }
 
-  .facts dd { margin-top: 0.6rem; font-size: 0.95rem; color: var(--muted); line-height: 1.45; text-wrap: balance; }
-
-  @media (max-width: 640px) {
-    .hero__title { margin-inline: auto; }
-  }
-
-  /* ── The reel of real sites ── */
-
-  .reel {
-    display: block;
-    overflow: hidden;
-    border-top: 1px solid var(--line);
-    padding-block: 1.5rem;
-    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  }
-
-  .reel__track { display: flex; width: max-content; will-change: transform; }
-
-  .reel__list { display: flex; gap: 1rem; padding-right: 1rem; list-style: none; }
-
-  .reel__list li { width: clamp(240px, 26vw, 340px); }
-
-  .reel__list img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
-    border: 1px solid var(--line);
-    background: var(--surface);
-  }
-
-  .reel__list .mono { display: block; margin-top: 0.6rem; color: var(--muted); text-align: left; }
-
+  .facts dd { margin-top: 0.5rem; font-size: 0.95rem; color: var(--muted); line-height: 1.45; text-wrap: balance; }
 </style>

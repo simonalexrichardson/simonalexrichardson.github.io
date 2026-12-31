@@ -64,6 +64,7 @@ Re-run it after adding real photos, because images are the most likely thing to 
 - `src/pages/index.astro` and `src/components/home/`: the homepage
 - `src/data/projects.ts` and `src/assets/work/`: the projects and concept sites on the homepage
 - `src/components/home/Testimonials.astro`: client quotes. Never add one that isn't real
+- `src/components/home/Examples.astro`: example sites by trade, from `concepts` in `projects.ts`. Give a concept a `trade` and `iam` to show it, with its own WhatsApp message
 - `src/pages/contact.astro`, `privacy.astro`: the other pages
 - `src/pages/writing/` and `uses.astro`: still online, but no longer linked from anywhere
 - `src/content/`: blog posts and case studies

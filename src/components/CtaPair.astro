@@ -1,5 +1,12 @@
 ---
 import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  /** What the WhatsApp button opens with, instead of the usual message. */
+  message?: string;
+}
+
+const { message } = Astro.props;
 ---
 
 <div class="cta-pair">
@@ -7,5 +14,5 @@ import WhatsAppButton from './WhatsAppButton.astro';
     Get a free website review
     <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
   </a>
-  <WhatsAppButton />
+  <WhatsAppButton message={message} />
 </div>

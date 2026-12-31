@@ -184,6 +184,7 @@ const seoJsonLd = {
           var r = real[a.dataset.contact];
           if (!r) return;
           a.href = r[0];
+          if (a.dataset.message) a.href = r[0].split('?')[0] + '?text=' + encodeURIComponent(a.dataset.message);
           if (a.dataset.text && r[1]) a.textContent = a.dataset.text.replace('{v}', r[1]);
         });
       } catch (e) {}

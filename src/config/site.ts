@@ -12,7 +12,7 @@
 const minimumMonths = 12;
 const careMonthly = 25;
 
-/** Founding offer: lower the "left" number by hand as places go. At 0 the offer disappears. */
+/** Founding offer: lower "left" by hand as places go. At 0 the offer disappears. The count isn't shown. */
 const founding = { places: 5, left: 5, monthlyOff: 10, onceOff: 100 };
 
 export const site = {
@@ -60,15 +60,15 @@ export const site = {
     bigger: ['Online shops', 'Booking systems', 'Customer logins', 'Custom tools and web apps', 'More than five pages'],
     /** In every plan, whichever way they pay */
     includes: [
-      'Designed for your business, not a template',
+      'Designed around your business, with the words written for you',
       'Built for phones first, and fast',
-      'Set up to be found on Google locally',
-      'Your domain, in your name',
+      'Set up to be found on Google and Google Maps',
+      'Your own web address and business email, in your name',
     ],
     care: {
       name: 'Care',
       monthly: careMonthly,
-      includes: ['Hosting', 'Security and backups', 'Up to 30 minutes of changes a month', 'Your own login to ask for changes'],
+      includes: ['Hosting', 'Security and backups', 'Up to 30 minutes of changes a month', 'Ask by WhatsApp, or your own login if you prefer'],
     },
   },
 };

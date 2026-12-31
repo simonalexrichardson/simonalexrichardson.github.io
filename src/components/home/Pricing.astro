@@ -10,7 +10,7 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
 <section id="pricing" class="pricing">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <p class="sec-head__label"><b>05</b> &nbsp;Prices</p>
+      <p class="sec-head__label"><b>03</b> &nbsp;Prices</p>
       <div>
         <h2 class="h-section">What it costs. <span class="dim">One price, nothing upfront.</span></h2>
       </div>
@@ -59,22 +59,11 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
       If it's not right, I keep working on it until it is.
     </p>
 
-    <figure class="price-quote" data-reveal>
-      <blockquote>"We needed somewhere bookers could find our setlist and listen before calling. Done in a week. Looks better than half the venues we play."</blockquote>
-      <figcaption class="mono">Mossy, Shabby Road</figcaption>
-    </figure>
-
     {founding.left > 0 && (
       <aside class="founding band-green" data-reveal aria-label="Founding offer">
         <p class="mono founding__label">Founding offer</p>
         <p class="founding__title"><span class="founding__gold">{gbp(founding.monthlyOff)} off</span> every month for your first year.</p>
         <p class="founding__sub">Or {gbp(founding.onceOff)} off if you pay once. Only for the first {founding.places} local businesses.</p>
-        <div class="founding__places" aria-label={`${founding.left} of ${founding.places} places left`}>
-          <span class="founding__pips" aria-hidden="true">
-            {Array.from({ length: founding.places }, (_, i) => <span class:list={['pip', { 'pip--taken': i >= founding.left }]} />)}
-          </span>
-          <span class="mono">{founding.left} of {founding.places} places left</span>
-        </div>
         <a href="/#review" class="btn founding__btn">Claim a place <span aria-hidden="true">&rarr;</span></a>
         <p class="founding__small">In return: an honest review, and I get to show your site in my work.</p>
       </aside>
@@ -183,11 +172,6 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
   }
 
 
-  .price-quote { padding-block: 1.75rem; border-bottom: 1px solid var(--line); }
-  .price-quote { padding-block: 2.5rem; }
-  .price-quote blockquote { font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; max-width: 40ch; margin-inline: auto; text-wrap: balance; }
-  .price-quote figcaption { margin-top: 0.75rem; text-transform: uppercase; color: var(--muted); }
-  @media (max-width: 640px) { .price-quote blockquote { margin-inline: auto; } }
 
   .founding {
     display: grid;
@@ -215,10 +199,6 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
   /* One line on anything wider than a phone */
   @media (min-width: 640px) { .founding__sub { white-space: nowrap; } }
 
-  .founding__places { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.75rem; color: var(--muted); text-transform: uppercase; }
-  .founding__pips { display: flex; gap: 5px; }
-  .pip { width: 12px; height: 12px; background: var(--gold); }
-  .pip--taken { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
 
   .founding__btn { margin-top: 1.5rem; background: var(--gold); border-color: var(--gold); color: var(--ink); }
   .founding__btn:hover { background: #fff; border-color: #fff; color: var(--ink); }

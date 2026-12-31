@@ -12,6 +12,11 @@ export interface Project {
    * from this site would cannibalise its branded search ranking.
    */
   noLink?: boolean;
+  /** Concepts only: who it's for, and how they'd describe themselves on WhatsApp. */
+  trade?: string;
+  iam?: string;
+  /** Built and run by Simon himself, so not shown as work for someone else. */
+  own?: boolean;
 }
 
 export const featured: Project = {
@@ -55,6 +60,7 @@ export const projects: Project[] = [
     description: 'One home for musicians, music lovers and promoters. Band websites, a musician board and a gig guide, all live and growing.',
     tag: 'Platform',
     image: 'bandhamster.jpg',
+    own: true,
     imageAlt: 'Screenshot of the Bandhamster homepage',
   },
   {
@@ -63,6 +69,7 @@ export const projects: Project[] = [
     description: 'Your guild, all in one place.',
     tag: 'Web app',
     image: 'guildraven.jpg',
+    own: true,
     imageAlt: 'Screenshot of the Guild Raven web app',
   },
   {
@@ -74,6 +81,7 @@ export const projects: Project[] = [
     description: 'Carries the mental load so the household doesn\'t have to remember it all.',
     tag: 'Web app',
     image: 'family-productivity-app.jpg',
+    own: true,
     imageAlt: 'Screenshot of a family productivity web app',
     noLink: true,
   },
@@ -83,6 +91,7 @@ export const projects: Project[] = [
     description: 'CAA risk assessments for UK drone operators.',
     tag: 'Web app',
     image: 'reaperdrones.jpg',
+    own: true,
     imageAlt: 'Screenshot of the Reaper Drones web app',
   },
 ];
@@ -94,6 +103,8 @@ export const concepts: Project[] = [
     description: 'Local sparky. Certified work. No guesswork.',
     tag: 'Electrical',
     image: 'voltline.jpg',
+    trade: 'Electricians',
+    iam: "I'm an electrician",
     imageAlt: 'Concept marketing site for an electrical contractor',
   },
   {
@@ -102,6 +113,8 @@ export const concepts: Project[] = [
     description: 'Honest landscape work, done properly.',
     tag: 'Landscape',
     image: 'hartley.jpg',
+    trade: 'Landscapers',
+    iam: "I'm a landscaper",
     imageAlt: 'Concept marketing site for a landscape contractor',
   },
   {
@@ -110,6 +123,8 @@ export const concepts: Project[] = [
     description: 'On call. On time. On the level.',
     tag: 'Plumbing',
     image: 'northbridge.jpg',
+    trade: 'Plumbers',
+    iam: "I'm a plumber",
     imageAlt: 'Concept marketing site for a plumbing & heating business',
   },
   {
@@ -118,6 +133,8 @@ export const concepts: Project[] = [
     description: 'Care that comes home.',
     tag: 'Home care',
     image: 'beechwood.jpg',
+    trade: 'Care providers',
+    iam: "I run a care business",
     imageAlt: 'Concept marketing site for a home care provider',
   },
   {
@@ -126,6 +143,8 @@ export const concepts: Project[] = [
     description: 'First splash to confident strokes.',
     tag: 'Swim school',
     image: 'tideway.jpg',
+    trade: 'Clubs and classes',
+    iam: "I run classes",
     imageAlt: 'Concept marketing site for a swim school',
   },
   {

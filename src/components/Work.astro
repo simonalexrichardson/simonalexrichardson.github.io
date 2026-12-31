@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
-import { featured, projects, concepts } from '../data/projects.ts';
+import { featured, projects } from '../data/projects.ts';
 
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/work/*.jpg', { eager: true });
 const shot = (file: string) => shots[`../assets/work/${file}`].default;
@@ -15,19 +15,18 @@ const liveCaseStudies = new Set(
   )).map((cs) => `/case-studies/${cs.id}`),
 );
 
-const all = [featured, ...projects].map((p) => {
+const all = [featured, ...projects.filter((p) => !p.own)].map((p) => {
   const cs = p.caseStudy && liveCaseStudies.has(p.caseStudy) ? p.caseStudy : null;
   return { ...p, href: p.noLink ? null : cs ?? p.url, external: !cs };
 });
-const host = (url: string) => (url ? new URL(url).hostname.replace(/^www\./, '') : '');
 ---
 
 <section id="work" class="work">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <p class="sec-head__label"><b>02</b> &nbsp;Work ({all.length})</p>
+      <p class="sec-head__label"><b>04</b> &nbsp;Real sites</p>
       <div>
-        <h2 class="h-section">Sites I've built. <span class="dim">All live, have a click around.</span></h2>
+        <h2 class="h-section">Built for real people. <span class="dim">Have a click around.</span></h2>
       </div>
     </div>
 
@@ -48,7 +47,7 @@ const host = (url: string) => (url ? new URL(url).hostname.replace(/^www\./, '')
             </div>
             <div class="item__meta">
               <h3>{p.name}</h3>
-              <span class="mono">{p.tag}{!p.noLink && p.url && <> &nbsp;/&nbsp; {host(p.url)}</>}</span>
+              <span class="mono">{p.tag}</span>
             </div>
             <p class="item__desc">{p.description}</p>
           </>
@@ -73,29 +72,7 @@ const host = (url: string) => (url ? new URL(url).hostname.replace(/^www\./, '')
       })}
     </ul>
 
-    {concepts.length > 0 && (
-      <div class="concepts" data-reveal>
-        <div class="concepts__head">
-          <h3>Concepts for trades and local services</h3>
-          <p>Built to show what's possible. Like one? <a href="/#review">I'll make you one like it.</a></p>
-        </div>
-        <ul class="concepts__list" role="list">
-          {concepts.map((c, i) => (
-            <li>
-              <a class="concepts__link" href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`View the ${c.name} concept (opens in new tab)`}>
-                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-                <span class="concepts__name">{c.name}</span>
-                <span class="mono concepts__tag">{c.tag}</span>
-                <span class="concepts__img" aria-hidden="true">
-                  <Image src={shot(c.image)} alt="" width={360} format="webp" quality={65} loading="lazy" />
-                </span>
-                <span class="concepts__arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
+    <p class="own">I also build and run my own: <a href="https://bandhamster.com" target="_blank" rel="noopener noreferrer">Bandhamster</a>, <a href="https://www.guildraven.com" target="_blank" rel="noopener noreferrer">Guild Raven</a> and <a href="https://www.reaperdrones.com" target="_blank" rel="noopener noreferrer">Reaper Drones</a>.</p>
   </div>
 </section>
 
@@ -167,77 +144,5 @@ const host = (url: string) => (url ? new URL(url).hostname.replace(/^www\./, '')
     .item__desc { text-align: center; margin-inline: auto; }
   }
 
-  /* ── Concepts: a list, with the screenshot showing on hover ── */
-
-  .concepts { margin-top: clamp(4.5rem, 9vw, 7rem); }
-
-  .concepts__head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .concepts__head h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-  }
-
-  .concepts__head p { color: var(--muted); }
-
-  .concepts__list { list-style: none; }
-
-  .concepts__list a {
-    position: relative;
-    display: grid;
-    grid-template-columns: 3rem 1fr auto 2rem;
-    align-items: center;
-    gap: 1rem;
-    padding-block: 1.1rem;
-    border-bottom: 1px solid var(--line);
-    transition: padding var(--transition-slow);
-  }
-
-  .concepts__list .mono { color: var(--faint); text-transform: uppercase; }
-
-  .concepts__name {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    text-align: left;
-  }
-
-  .concepts__arrow { font-size: 1.25rem; text-align: right; transition: transform var(--transition); }
-
-  .concepts__img {
-    position: absolute;
-    right: 18%;
-    top: 50%;
-    width: 240px;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-50%) rotate(-2deg) scale(0.94);
-    transition: opacity 220ms ease, transform 400ms var(--ease-out);
-  }
-
-  .concepts__img :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--ink); }
-
-  @media (hover: hover) and (min-width: 900px) {
-    .concepts__list a:hover { padding-left: 0.75rem; }
-    .concepts__list a:hover .concepts__img { opacity: 1; transform: translateY(-50%) rotate(-2deg) scale(1); }
-    .concepts__list a:hover .concepts__arrow { transform: translate(3px, -3px); }
-  }
-
-  @media (max-width: 640px) {
-    .concepts__head { justify-content: center; text-align: center; }
-    .concepts__list a { grid-template-columns: 2.25rem 1fr 1.5rem; }
-    .concepts__tag { display: none; }
-  }
+  .own { margin-top: 2.5rem; color: var(--muted); }
 </style>

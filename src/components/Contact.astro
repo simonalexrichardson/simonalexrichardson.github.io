@@ -10,11 +10,13 @@
 interface Props {
   kind: 'phone' | 'email' | 'whatsapp';
   text?: string;
+  /** WhatsApp only: the message it opens with, instead of the usual one. */
+  message?: string;
   class?: string;
   [attr: string]: unknown;
 }
 
-const { kind, text, class: className, ...attrs } = Astro.props;
+const { kind, text, message, class: className, ...attrs } = Astro.props;
 
 // Shown until the real value is filled in. The phone placeholder is the same length as
 // the number, so in the monospaced nav nothing moves when it swaps.
@@ -23,4 +25,4 @@ const fallback = text ? (text === '{v}' ? placeholder : text.replace('{v}', 'me'
 const external = kind === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<a href="/contact" class={className} data-contact={kind} data-text={text} {...external} {...attrs}>{Astro.slots.has('default') ? <slot /> : fallback}</a>
+<a href="/contact" class={className} data-contact={kind} data-text={text} data-message={message} {...external} {...attrs}>{Astro.slots.has('default') ? <slot /> : fallback}</a>

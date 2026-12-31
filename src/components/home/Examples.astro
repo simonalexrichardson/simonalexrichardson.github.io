@@ -1,0 +1,79 @@
+---
+// Example sites by trade. Each WhatsApp link says which trade it came from.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Contact from '../Contact.astro';
+import { concepts } from '../../data/projects';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/*.jpg', { eager: true });
+const examples = concepts.filter((c) => c.trade);
+---
+
+<section id="examples" class="examples">
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>01</b> &nbsp;Examples</p>
+      <div>
+        <h2 class="h-section">See what yours could look like. <span class="dim">Pick the closest.</span></h2>
+        <p class="lede">I made these up to show what's possible, so the businesses aren't real. Yours gets your name, your photos and your work.</p>
+      </div>
+    </div>
+
+    <ul class="cards" role="list">
+      {examples.map((c, i) => (
+        <li data-reveal style={`--d:${i % 3}`}>
+          <a class="cards__site" href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`Open the example for ${c.trade!.toLowerCase()} (opens in new tab)`}>
+            <Image src={shots[`../../assets/work/${c.image}`].default} alt={c.imageAlt} widths={[420, 640]} sizes="(max-width: 640px) 100vw, 420px" format="webp" quality={70} loading="lazy" />
+            <h3>{c.trade} <span aria-hidden="true">&#8599;</span></h3>
+          </a>
+          <Contact kind="whatsapp" class="cards__wa" message={`Hi Simon, ${c.iam} and I've seen your example site. Can you do one for me?`}>I'd like one like this</Contact>
+        </li>
+      ))}
+      <li class="cards__other" data-reveal>
+        <h3>Something else?</h3>
+        <p>Roofer, garage, salon, café: tell me what you do and I'll show you what I'd build.</p>
+        <Contact kind="whatsapp" class="cards__wa" message="Hi Simon, I've seen your example sites. My business is ">Tell me what you do</Contact>
+        <a class="cards__wa" href="/driving-instructors">Driving instructor? See yours</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cards { list-style: none; display: grid; gap: 2.5rem 1.5rem; }
+  @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .cards__site { display: block; }
+  .cards__site :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--line);
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+  @media (hover: hover) { .cards__site:hover :global(img) { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--gold); } }
+
+  h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; }
+  .cards__site h3 { margin-top: 1rem; }
+
+  .cards__wa {
+    display: inline-block;
+    padding-block: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cards__other {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    background: var(--accent-soft);
+  }
+  .cards__other p { margin-block: 0.75rem 0.5rem; max-width: 32ch; color: var(--muted); }
+</style>

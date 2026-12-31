@@ -1,118 +1,65 @@
 ---
 import Icon from '../Icon.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
 
 const steps = [
-  { icon: 'MessageCircle', when: 'Day 1', title: 'We have a chat', body: "WhatsApp, a call or a message. Tell me what you do and what you need. No jargon and no obligation." },
-  { icon: 'Hammer', when: 'Days 2 to 6', title: 'I build it', body: 'You send a few photos and I write the words with you. You see it as it comes together and tell me what to change.' },
-  { icon: 'Rocket', when: 'About day 7', title: 'It goes live', body: 'I connect your web address, set up your email and Google listing, and test it on every phone I can find.' },
-  { icon: 'ShieldCheck', when: 'After that', title: 'I look after it', body: 'Hosting, security, backups and small changes. Need something updated? Message me and it gets done.' },
-] as const;
-
-const needs = [
-  { icon: 'Camera', text: 'Some photos of your work, if you have them' },
-  { icon: 'MessageSquareText', text: 'Ten minutes to tell me what you do' },
-  { icon: 'PenTool', text: "Your logo, or I'll design one" },
+  { icon: 'MessageCircle', title: 'You message me', body: "Tell me what you do and send a few photos if you've got them. Ten minutes, no jargon." },
+  { icon: 'Hammer', title: 'I build it', body: "About a week. I write the words, sort your web address, email and Google listing, and show you as I go." },
+  { icon: 'Rocket', title: 'It goes live', body: "Once you're happy. That's when you start paying, not before." },
 ] as const;
 ---
 
-<section class="how" id="how">
+<section id="how" class="how">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <p class="sec-head__label"><b>04</b> &nbsp;How it works</p>
-      <h2 class="h-section">About a week from first chat to live. <span class="dim">You're only needed for the first bit.</span></h2>
+      <p class="sec-head__label"><b>02</b> &nbsp;How it works</p>
+      <h2 class="h-section">You send a message. <span class="dim">I do the rest.</span></h2>
     </div>
-    <ol class="steps" role="list">
-      {steps.map((s, i) => (
-        <li data-reveal style={`--d:${i}`}>
-          <span class="steps__icon"><Icon name={s.icon} size={24} /></span>
-          <span class="mono steps__when">{String(i + 1).padStart(2, '0')} &nbsp;/&nbsp; {s.when}</span>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </li>
-      ))}
-    </ol>
 
-    <div class="needs" data-reveal>
-      <p class="mono needs__label">What I need from you</p>
-      <ul role="list">
-        {needs.map((n) => (
-          <li><Icon name={n.icon} size={20} /><span>{n.text}</span></li>
+    <div class="how__body">
+      <ol class="steps" role="list">
+        {steps.map((s, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="steps__icon"><Icon name={s.icon} size={24} /></span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          </li>
         ))}
-      </ul>
+      </ol>
+
+      <figure class="chat" data-reveal>
+        <figcaption class="mono">After that, changes look like this</figcaption>
+        <p class="chat__you">Hi Simon, we're shut 24 to 28 August. Can you put it on the site?</p>
+        <p class="chat__me">No problem. That's on the home page now, and it'll come off on the 29th.</p>
+        <p class="chat__you">Brilliant. And can you add this photo of the job we finished today?</p>
+        <p class="chat__me">Done, it's top of your gallery.</p>
+        <p class="chat__note">An example chat. Small changes like these are included.</p>
+      </figure>
     </div>
+
+    <div class="how__cta" data-reveal><WhatsAppButton label="WhatsApp Simon" variant="primary" /></div>
   </div>
 </section>
 
 <style>
-  .steps {
-    list-style: none;
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--ink);
-  }
+  .how { background: var(--surface); }
+  .how__body { display: grid; gap: 2.5rem; max-width: 1040px; margin-inline: auto; }
+  @media (min-width: 900px) { .how__body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; align-items: center; } }
 
-  @media (min-width: 640px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+  .steps { list-style: none; display: grid; gap: 1.75rem; text-align: left; }
+  .steps li { display: grid; grid-template-columns: 48px 1fr; gap: 1.1rem; }
+  .steps__icon { display: grid; place-items: center; width: 48px; height: 48px; background: var(--accent); color: #fff; }
+  .steps h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 0.35rem; }
+  .steps p { color: var(--muted); }
 
-  .steps li {
-    padding: 1.75rem 1.25rem 2rem;
-    border-bottom: 1px solid var(--line);
-    text-align: center;
-    display: grid;
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    align-content: start;
-  }
+  .chat { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.5rem 1.1rem; border: 1px solid var(--ink); background: var(--paper); text-align: left; }
+  .chat figcaption { margin-bottom: 0.5rem; text-align: center; text-transform: uppercase; color: var(--muted); }
+  .chat__you, .chat__me { max-width: 84%; padding: 0.7rem 0.9rem; line-height: 1.4; }
+  .chat__you { align-self: flex-end; background: var(--accent); color: #fff; }
+  .chat__me { align-self: flex-start; background: var(--accent-soft); }
+  .chat__note { margin-top: 0.5rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
 
-  @media (min-width: 1100px) {
-    .steps li + li { border-left: 1px solid var(--line); }
-  }
-
-  .steps__icon {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 1.25rem;
-    justify-self: center;
-    background: var(--accent);
-    color: #fff;
-  }
-
-  .steps__when { display: block; color: var(--accent-text); text-transform: uppercase; margin-bottom: 0.5rem; }
-
-  h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-    margin-bottom: 0.5rem;
-  }
-
-  .steps p { color: var(--muted); max-width: 40ch; margin-inline: auto; text-wrap: balance; }
-
-  .needs {
-    display: grid;
-    gap: 1rem;
-    justify-items: center;
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background: var(--accent-soft);
-  }
-
-
-  .needs__label { text-transform: uppercase; color: var(--accent-text); }
-
-  .needs ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2rem; }
-  .needs li { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; }
-  .needs li :global(svg) { color: var(--accent); flex-shrink: 0; }
-
-  @media (max-width: 640px) {
-    .steps li { text-align: center; padding-right: 0; }
-    .steps__icon, .steps p { margin-inline: auto; }
-    .steps__icon { justify-self: center; }
-    .needs { text-align: center; }
-    .needs ul { flex-direction: column; align-items: center; }
-  }
+  .how__cta { margin-top: 2.5rem; }
 </style>
