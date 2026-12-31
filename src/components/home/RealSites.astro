@@ -1,0 +1,50 @@
+---
+// Sites built for other people, each with what they said about it. Only ever real quotes.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { featured, projects } from '../../data/projects';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/*.jpg', { eager: true });
+const all = [featured, ...projects];
+const quotes = [
+  { site: 'Altitude Drone Surveying', name: 'Adam', body: "Simon got our site live in days, not months. He pushed back where it mattered, asked questions I hadn't thought of, and made the right calls. No hand-holding required." },
+  { site: 'The Non-Starters', name: 'Barry', body: 'Half the brief was jokes, the other half was contradictions. Simon got both. The site sounds like us, not like a brochure.' },
+  { site: 'Shabby Road', name: 'Mossy', body: 'We needed somewhere bookers could find our setlist and listen before calling. Done in a week. Looks better than half the venues we play.' },
+].map((q) => ({ ...q, p: all.find((p) => p.name === q.site)! }));
+---
+
+<section id="work" class="real">
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>03</b> &nbsp;Real sites</p>
+      <h2 class="h-section">Don't take my word for it.</h2>
+    </div>
+
+    <ul class="cards" role="list">
+      {quotes.map((q, i) => (
+        <li data-reveal style={`--d:${i}`}>
+          <a href={q.p.url} target="_blank" rel="noopener noreferrer" class="cards__shot" aria-label={`Visit ${q.site} (opens in new tab)`}>
+            <Image src={shots[`../../assets/work/${q.p.image}`].default} alt={q.p.imageAlt} widths={[420, 640]} sizes="(max-width: 899px) 100vw, 420px" format="webp" quality={72} loading="lazy" />
+          </a>
+          <blockquote>{q.body}</blockquote>
+          <p class="cards__who"><strong>{q.name}</strong>{q.site}</p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="more">Also mine: <a href="https://hannahshomemade.co.uk" target="_blank" rel="noopener noreferrer">Hannah's Homemade</a>, <a href="https://bandhamster.com" target="_blank" rel="noopener noreferrer">Bandhamster</a>, <a href="https://www.guildraven.com" target="_blank" rel="noopener noreferrer">Guild Raven</a> and <a href="https://www.reaperdrones.com" target="_blank" rel="noopener noreferrer">Reaper Drones</a>.</p>
+  </div>
+</section>
+
+<style>
+  .cards { list-style: none; display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Every card is the same: same picture shape, same text size, name on the bottom edge */
+  .cards li { display: flex; flex-direction: column; border: 1px solid var(--line); text-align: left; }
+  .cards__shot :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+  .cards blockquote { flex: 1; padding: 1.4rem 1.25rem 1rem; font-size: 1.0625rem; line-height: 1.5; }
+  .cards__who { margin: 0 1.25rem; padding-block: 0.9rem 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+  .cards__who strong { display: block; color: var(--ink); }
+  .more { margin-top: 2rem; color: var(--muted); }
+</style>

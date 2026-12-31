@@ -10,7 +10,7 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
 <section id="pricing" class="pricing">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <p class="sec-head__label"><b>03</b> &nbsp;Prices</p>
+      <p class="sec-head__label"><b>04</b> &nbsp;Prices</p>
       <div>
         <h2 class="h-section">What it costs. <span class="dim">One price, nothing upfront.</span></h2>
       </div>
@@ -26,7 +26,6 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
             <p class="plan__once-amount">Or {gbp(plan.once)} once</p>
             <p class="plan__terms">Paid when it's live and you're happy with it. Then it's all yours. Care is optional, {gbp(care.monthly)} a month.</p>
           </div>
-          <p class="plan__summary">{plan.summary}</p>
         </article>
 
         <article class="bigger" data-reveal style="--d:1">
@@ -37,7 +36,7 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
               <li><Icon name={biggerIcons[i] ?? 'Check'} size={20} /><span>{b}</span></li>
             ))}
           </ul>
-          <p class="bigger__body">Every business is different, so we have a chat first. You get a fixed quote before anything starts, and we can spread the payments.</p>
+          <p class="bigger__body">A fixed quote before anything starts, and we can spread the payments.</p>
           <a href="/#review" class="btn btn--primary">Let's talk <span aria-hidden="true">&rarr;</span></a>
         </article>
       </div>
@@ -120,7 +119,6 @@ const biggerIcons = ['ShoppingBag', 'CalendarCheck', 'KeyRound', 'Wrench', 'File
     line-height: 1.1;
   }
 
-  .plan__summary { margin: auto auto 0; padding-top: 1.5rem; color: var(--muted); max-width: 44ch; }
 
   .bigger__title {
     margin-top: 1.25rem;

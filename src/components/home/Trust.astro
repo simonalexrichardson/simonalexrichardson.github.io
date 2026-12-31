@@ -1,0 +1,35 @@
+---
+// Why it's safe to say yes. Every line has to be true and checkable.
+import Icon from '../Icon.astro';
+
+const reasons = [
+  { icon: 'ServerCog', big: '23 years', body: "in IT, keeping systems running that whole companies rely on. It's still my day job." },
+  { icon: 'PoundSterling', big: 'Pay last', body: "Not a penny until it's live and you're happy." },
+  { icon: 'KeyRound', big: 'You own it', body: 'Your web address is in your name from day one.' },
+  { icon: 'MapPin', big: 'Local', body: "I'm in Hitchin. Ring me, message me or meet me." },
+] as const;
+---
+
+<section id="why" class="why band-green">
+  <div class="container">
+    <h2 class="h-section" data-reveal>Your site's in safe hands.</h2>
+    <ul class="reasons" role="list">
+      {reasons.map((r, i) => (
+        <li data-reveal style={`--d:${i}`}>
+          <Icon name={r.icon} size={30} />
+          <h3>{r.big}</h3>
+          <p>{r.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reasons { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.25rem; margin-top: 2.5rem; }
+  @media (min-width: 900px) { .reasons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .reasons li { display: flex; flex-direction: column; align-items: center; }
+  .reasons :global(svg) { color: var(--gold); }
+  .reasons h3 { margin-top: 0.8rem; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; }
+  .reasons p { margin-top: 0.4rem; max-width: 26ch; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+</style>
